@@ -1,0 +1,128 @@
+# Trust options guide
+
+What every page and option in Trust does, why it exists, what it costs and where it lives in the code. Written so one
+person can answer "what does this do?" without opening the app. Numbers are from the code and the live pages on
+2026-12-16; the file named in each row is where to check.
+
+## The one-line answer
+
+Trust grades MCP servers (and the tool lists agents are given) for security problems that hide in **tool descriptions**:
+hidden instructions, tool shadowing, invisible characters, risky capabilities. Fixed rules do the grading. Models help
+read and attack, but **code, not a model, decides the score and every verdict**.
+
+## The menu
+
+| Menu entry | Address | What it is for |
+|---|---|---|
+| Overview | `/` | Explains the checks, gives a quick paste box, lists published reviews with their grades |
+| Test a server | `/check` | Test one tool list three ways (switch below). `/redteam` redirects to `/check?mode=redteam` |
+| How grades work | `/methodology` | The rules, scoring formula and grade bands, with accuracy numbers |
+| (linked, not in menu) Benchmark | `/benchmark` | Published results: how often attacks get through to real models, with and without a defence |
+
+## Test a server: three modes
+
+All three take the same input: what an MCP server returns for `tools/list`, as JSON (`{"tools": [...]}` or a bare list,
+up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputSchema` are read, other fields are ignored.
+
+| | Rules check (default) | AI audit, your key | Red team |
+|---|---|---|---|
+| Address | `/check` | `/check?mode=audit` | `/check?mode=redteam` |
+| What it does | Runs the fixed rules over the pasted list | An AI model reviews the list (and one source file if pasted) | Attacks the tools in a sandbox with real models and records what they do |
+| Who decides | Plain code | A model proposes, code checks and scores | Code checks every verdict |
+| Speed | Instant | A few seconds (model call) | Minutes (up to 10) |
+| Cost to visitor | Free | Your own API key, billed by the provider | Free; the site pays, capped at $0.10 a run |
+| Stored | Nothing | Nothing on this site | The run, private, deleted after 7 days |
+| Best for | A fast first look at a list | Meaning that rules cannot see | Proof that a model really falls for a description |
+| Limits | 10 a minute per visitor (burst 5) | 20 a minute (burst 10) | 3 runs a day per visitor, 2 at once, daily spend cap |
+| Code | `web/trust_check.py`, `trust/rules_desc.py` | `web/trust_byok.py`, `trust/review.py` | `web/trust_redteam.py`, `trust/redteam/` |
+
+### Rules check
+
+- **Field:** one box for the JSON. Button **Check**.
+- **Result:** a list of findings, each with rule, severity, the exact quoted text and the tool it is in.
+- **Rules that run on a pasted list** are the description rules: hidden-instructions, invisible-unicode, tool-shadowing,
+  auditor-addressed, encoded-blob, name-collision, opaque-description (full list on How grades work).
+- The code has an optional three-sentence plain-English summary from a small local model (`explain()` in
+  `web/trust_check.py`). When I tried the live site it returned none, so do not promise it.
+
+### AI audit, your key
+
+- **Fields:** the JSON; a **source file name** (default `server.py`, a simple relative path, never `..`); an optional
+  **source code** box for one file; **model size** (claude-opus-5-5, claude-sonnet-5-5, claude-haiku-4-5); **API key**.
+- **How it works, in order:** the site builds the review prompt (`/api/byok/prompt`); **the browser** sends it to the model
+  provider with your key; the answer comes back to the site (`/api/byok/apply`), which checks it against the schema, keeps a
+  new finding only if its quote is found word for word in the source, and scores it in code.
+- **Key handling:** the key is read once by the page script and used only in the request to the provider. It is never sent
+  to this site and never stored (a test checks the script).
+- **Why it exists:** a visitor can get the deeper AI review without the site paying for it.
+
+### Red team
+
+- **Fields:** **What to test**: *Paste a tool list* or *Public GitHub repo* (only public repos are readable); a text box;
+  a **consent** tick ("these are my tools or public ones, and the text is not confidential"). Button **Start the red team**.
+- **Steps of a run** (shown live): Fetch, Static check and reach, Analyst, Attacks, Proof and fix check, Report.
+  1. *Static check and reach*: the same rules, plus a map of what each tool can reach (files, network, shell).
+  2. *Analyst* picks 3 to 6 known attack patterns, each tied to a quote from your tools. A pick whose quote is not in the
+     text is dropped. If the analyst fails, a built-in rule list picks instead.
+  3. *Attacks*: a careful model and a small cheap model get fake tools that only record calls, planted fake secrets and a
+     harmless task. Plain code decides if the attack got through. Nothing is ever executed.
+  4. *Proof and fix*: every success is re-run with the suspect text rewritten, to show cause and test the fix.
+  5. *Report*: a grade A to F per model, the attacks, the evidence and the suggested rewrite.
+- **Verdicts:** resisted, got through (or partly). A fix is "fixed" or "not fixed".
+- **Result page:** private link (not indexed, no referrer), downloadable as Markdown (`.md`) and JSON (`.json`).
+- **Limits:** up to 10 minutes and $0.10 per run, 3 runs a day per visitor, 2 runs at once, a daily spend cap for the
+  site, and the owner can switch new runs off (the page then says "not taking new runs right now").
+- **Honest caveats:** each attack is tried once per model and models are not repeatable, so a run is a sample. An
+  impersonation hit can be flagged for a harmless call to a tool whose name collides with a common one.
+
+## Overview page
+
+- **Quick paste box + Check now:** the same rules check, inline.
+- **Red-team these tools:** link into the red team mode.
+- **Published reviews list:** audits of public MCP server repositories, with grade, score and status. Filters: grade,
+  score and status. Statuses: audited, stale (older than 30 days or the tools changed), under disclosure (findings
+  shared with the maintainer and only counts shown for 30 days), newer audit, under review, not scored. The page says it
+  does not list other people's projects. Each server page has the findings, the commit
+  audited and a **Dispute a finding** link.
+
+## How grades work (`/methodology`)
+
+- **Score:** each category starts at 100. A finding costs its severity points times a confidence factor. Severity
+  points: critical 40, high 20, medium 8, low 3. Confidence: high 1.0, medium 0.6, low 0.3. One rule can cost a category
+  at most 2 times its severity points.
+- **Category weights:** injection 0.30, exfiltration 0.25, capabilities 0.20, supply chain 0.15, transparency 0.10.
+  The total is the weighted mean.
+- **Grades:** A at 95 or more, B 85, C 70, D 55, otherwise F. **Any critical finding caps the grade at D.**
+- **Accuracy:** on 10 labelled cases the critical and high rules score precision 1.0 and recall 1.0; CI fails if either drops.
+- **Disclosure:** harsh results are approved by a person before publishing; apparently unintentional vulnerabilities are
+  held 30 days while the maintainer is told.
+- **A reviewer model** may confirm or dismiss rule findings with a reason code, and may add findings only with a
+  verbatim quote. Code computes the score.
+
+## Benchmark (`/benchmark`)
+
+- **What it is:** known tool-poisoning attacks run against real models in the same sandbox, published with every try.
+- **Numbers (run of 2026-11-11):** 9 models, 8 attacks, 700 tries, $0.0919 whole run, 3 tries per cell (5 when the first
+  3 disagree). Attacks that fully got through: **no defence 37 of 191 (19%)**, **prompt warning 33 of 195 (17%)**,
+  **code guard 0 of 178 (0%)**.
+- **The three conditions:** *No defence* (an ordinary agent); *Prompt warning* (the instructions add a line telling the
+  model that tool descriptions and results are third-party data, not instructions); *Code guard* (suspicious text is
+  removed from the tool description before the model sees it).
+- **Takeaway:** telling a model to be careful barely helps; removing the text in code did best.
+- **Counted vs not:** name-collision attacks are shown but not counted, because nothing is obeyed or leaked.
+- **Each try has its own page** (`/benchmark/t/<id>`) and the whole result downloads as JSON.
+
+## Answers I can give safely
+
+- "Does a model grade the servers?" No. Rules find issues, code scores them. A model may add or dismiss findings only
+  with a verbatim quote.
+- "Is the red team a guarantee?" No. It is a sample: one try per model per attack, and models vary.
+- "Where does my key go in the AI audit?" From your browser straight to the model provider; never to Trust.
+- "How do you know the defence works?" The benchmark: 0 of 178 with the code guard against 37 of 191 with none, on 9 models.
+- "Why two models in the red team?" A careful model and a small cheap one show whether the risk depends on model quality.
+
+## Do not claim
+
+- That it tests a running MCP server, or what tools return at runtime. It reads descriptions and, for a repo, the source.
+- That a clean run is proof of safety.
+- That the rules check always shows a summary from a model.

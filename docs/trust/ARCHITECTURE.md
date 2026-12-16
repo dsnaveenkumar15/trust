@@ -1,5 +1,7 @@
 # Trust: architecture
 
+Every page and option, with limits and safe answers: [OPTIONS.md](OPTIONS.md).
+
 How Trust (`trust.naveenlabs.tech`) is built, secured and run. This document covers Trust only. What was built and
 when: [`HISTORY.md`](HISTORY.md). A visual walkthrough for presenting: [`explainer.html`](explainer.html) (open it in a
 browser; the 3D views need an internet connection for three.js).
