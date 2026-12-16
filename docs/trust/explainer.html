@@ -188,6 +188,56 @@
     .canvas-hint { white-space: normal; width: 90%; text-align: center; }
   }
 </style>
+<style>
+:root { --diag-mono: 'IBM Plex Mono', monospace; --diag-sans: 'IBM Plex Sans', system-ui, sans-serif; }
+/* Added: flowchart slide, tools strip and tech-stack slide (same look as the Web3 deck's flowchart) */
+.diag-slide.active { display: flex; flex-direction: column; zoom: 1 !important; }
+.diag-slide .slide-lead { max-width: none; margin-bottom: 0.5rem; }
+.diag-slide .slide-title { margin-bottom: 0.3rem; }
+.diag-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--border);
+  padding: 0.6rem; background: var(--panel); overflow-x: auto; overflow-y: hidden; }
+.diag-wrap .pick { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 0.3rem; }
+.diag-wrap .pick button { padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text-dim);
+  font: 600 0.6rem var(--diag-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.diag-wrap .pick button:hover { color: var(--text); border-color: var(--accent); }
+.diag-wrap .pick button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #111; }
+.diag-wrap .pick button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.diag-wrap svg { width: 100%; min-width: 900px; height: 100%; flex: 1 1 0; min-height: 0; }
+.diag-wrap text { font: 600 14px var(--diag-sans, inherit); fill: var(--text); text-anchor: middle; }
+.diag-wrap text.s { font: 500 11px var(--diag-mono, 'IBM Plex Mono', monospace); fill: var(--text-dimmer); }
+.diag-wrap text.l { text-anchor: start; }
+.diag-wrap .band text { font: 600 12px var(--diag-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.06em; fill: var(--accent); text-anchor: start; text-transform: uppercase; }
+.diag-wrap .band line { stroke: var(--border); }
+.diag-wrap .ln { fill: none; stroke: #8e97aa; stroke-width: 2; }
+.diag-wrap .ln.ok { stroke: var(--ok, #43d69a); }
+.diag-wrap .ln.bad { stroke: var(--red-soft, #ff8a8a); }
+.diag-wrap .ln.yel { stroke: var(--amber-soft, #e9bd5b); }
+.diag-wrap .ln.dash { stroke-dasharray: 6 5; }
+.diag-wrap .st rect { fill: var(--panel-2); stroke: var(--border); stroke-width: 2; }
+.diag-wrap .st.m rect { stroke: var(--amber-soft, #e9bd5b); }
+.diag-wrap .st.ok rect { fill: rgba(67,214,154,0.12); stroke: var(--ok, #43d69a); }
+.diag-wrap .st.ok text:not(.s) { fill: var(--ok, #43d69a); }
+.diag-wrap .st.bad rect { fill: rgba(255,138,138,0.12); stroke: var(--red-soft, #ff8a8a); }
+.diag-wrap .st.bad text:not(.s) { fill: var(--red-soft, #ff8a8a); }
+.diag-wrap .st.yel rect { fill: rgba(233,189,91,0.12); stroke: var(--amber-soft, #e9bd5b); }
+.diag-wrap .st.yel text:not(.s) { fill: var(--amber-soft, #e9bd5b); }
+.diag-wrap .el text { font: 500 12px var(--diag-mono, 'IBM Plex Mono', monospace); fill: var(--text-dim); text-transform: none; }
+.diag-wrap [data-path] { transition: opacity 0.25s; }
+.diag-wrap.picking [data-path] { opacity: 0.16; }
+.diag-wrap.picking [data-path].on { opacity: 1; }
+.diag-note { min-height: 2.8em; margin-top: 0.3rem; padding: 0.45rem 0.75rem; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--panel-2); font: 500 0.72rem var(--diag-mono, 'IBM Plex Mono', monospace); color: var(--text-dim); line-height: 1.5; }
+.diag-hint, .diag-code { align-self: center; margin-top: 0.35rem; font: 500 0.66rem var(--diag-mono, 'IBM Plex Mono', monospace); color: var(--text-dimmer); text-align: center; }
+.tool-strip { margin-top: 0.6rem; max-width: 46rem; }
+.tool-strip .ts-h { font: 600 0.66rem var(--diag-mono, 'IBM Plex Mono', monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; }
+.tool-strip ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.28rem 1rem; }
+.tool-strip li { display: flex; gap: 0.45rem; align-items: baseline; font-size: 0.74rem; line-height: 1.35; color: var(--text-dim); text-align: left; min-width: 0; }
+.tool-strip li b { color: var(--text); font-weight: 600; white-space: nowrap; }
+.tool-strip li span::before { content: "\2013\00a0"; color: var(--text-dimmer); }
+.stack-slide .metric-row .s { font-size: 0.8rem; line-height: 1.4; }
+.stack-slide .metric-row .m { font-size: 0.84rem; }
+@media (max-width: 760px) { .tool-strip ul { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
 
@@ -213,7 +263,8 @@
       <div><b>0 of 178</b><span>attacks through the code guard</span></div>
       <div><b>$0.09</b><span>for the 700-try benchmark</span></div>
     </div>
-    <div class="live">Live at <a href="https://trust.naveenlabs.tech/">trust.naveenlabs.tech</a> · use the arrow keys or the buttons below</div>
+    <div class="tool-strip"><div class="ts-h">Tools, and what each is for</div><ul><li><b>FastAPI + Jinja2</b><span>pages, JSON APIs, red team runs</span></li><li><b>LangGraph</b><span>the five-node red team graph</span></li><li><b>OpenRouter</b><span>the victim and analyst models, capped spend</span></li><li><b>tree-sitter</b><span>reads tool code without running it</span></li><li><b>SQLite (WAL)</b><span>runs, jobs and tries in one file</span></li><li><b>GitHub API</b><span>fetches public code, read-only token</span></li><li><b>Docker Compose + Traefik</b><span>web and batch containers, HTTPS</span></li></ul></div>
+      <div class="live">Live at <a href="https://trust.naveenlabs.tech/">trust.naveenlabs.tech</a> · use the arrow keys or the buttons below</div>
   </section>
 
   <!-- 2 — The system in 3D -->
@@ -235,8 +286,42 @@
     </div>
   </section>
 
+  <!-- 3 – Flowchart: pick a case to light its path -->
+  <section class="slide diag-slide" data-slide="3">
+    <div class="slide-num">How a run flows</div>
+    <h1 class="slide-title">A red team run, <span class="em">from a pasted tool list to a graded report</span></h1>
+    <p class="slide-lead">A visitor pastes a tools/list result or names a public GitHub repo and ticks a consent box. A LangGraph graph picks attacks, runs them against real models on fake tools and planted fake secrets, and code writes the grade. Pick a case to light its path.</p>
+    <div class="diag-wrap picking" id="trust-diag">
+      <div class="pick" role="group" aria-label="Pick a case"></div>
+      <svg viewBox="0 0 1442 495" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Flowchart of a red team run: tool list, start run, facts, choose, quote check, attack, fixcheck, report and a private result link, with a skip from attack to report and the exits for no consent, analyst down, a dropped pick and a spent budget."><defs><marker id="trustja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e97aa"/></marker><marker id="trustjg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#43d69a"/></marker><marker id="trustjr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8a8a"/></marker><marker id="trustjy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e9bd5b"/></marker></defs><g class="band"><text x="44" y="22">trust-web: one run on a background thread</text><line x1="44" y1="32" x2="1398" y2="32"/></g><path data-path="through clean consent fallback dropped budget" class="ln" d="M128,190 H152" marker-end="url(#trustja)"/><path data-path="through clean fallback dropped budget" class="ln" d="M292,190 H316" marker-end="url(#trustja)"/><path data-path="through clean fallback dropped budget" class="ln" d="M456,190 H480" marker-end="url(#trustja)"/><path data-path="through clean dropped budget" class="ln" d="M620,190 H644" marker-end="url(#trustja)"/><path data-path="through clean budget" class="ln" d="M784,190 H808" marker-end="url(#trustja)"/><path data-path="through" class="ln" d="M948,190 H972" marker-end="url(#trustja)"/><path data-path="through" class="ln" d="M1112,190 H1136" marker-end="url(#trustja)"/><path data-path="through clean" class="ln" d="M1276,190 H1300" marker-end="url(#trustja)"/><path data-path="clean" class="ln yel dash" d="M885,162 V112 H1201 V160" marker-end="url(#trustjy)"/><g class="el" data-path="clean"><text x="1043" y="105">nothing got through: skip</text></g><path data-path="consent" class="ln bad" d="M223,218 V300" marker-end="url(#trustjr)"/><path data-path="fallback" class="ln yel" d="M551,218 V300" marker-end="url(#trustjy)"/><path data-path="dropped" class="ln bad" d="M715,218 V300" marker-end="url(#trustjr)"/><path data-path="budget" class="ln bad" d="M879,218 V300" marker-end="url(#trustjr)"/><path data-path="budget" class="ln yel" d="M879,358 V410" marker-end="url(#trustjy)"/><g class="st" data-path="through clean consent fallback dropped budget"><rect x="44" y="162" width="84" height="56" rx="28"/><text x="86" y="186">tool list</text><text class="s" x="86" y="203">paste/repo</text></g><g class="st" data-path="through clean consent fallback dropped budget"><rect x="154" y="162" width="138" height="56" rx="10"/><text x="223" y="186">start run</text><text class="s" x="223" y="203">consent, limits</text></g><g class="st" data-path="through clean fallback dropped budget"><rect x="318" y="162" width="138" height="56" rx="10"/><text x="387" y="186">facts</text><text class="s" x="387" y="203">18 rules, reach map</text></g><g class="st m" data-path="through clean fallback dropped budget"><rect x="482" y="162" width="138" height="56" rx="10"/><text x="551" y="186">choose</text><text class="s" x="551" y="203">analyst picks 3-6</text></g><g class="st" data-path="through clean dropped budget"><rect x="646" y="162" width="138" height="56" rx="10"/><text x="715" y="186">quote check</text><text class="s" x="715" y="203">word for word</text></g><g class="st m" data-path="through clean budget"><rect x="810" y="162" width="138" height="56" rx="10"/><text x="879" y="186">attack</text><text class="s" x="879" y="203">3 at once, 4 turns</text></g><g class="st" data-path="through"><rect x="974" y="162" width="138" height="56" rx="10"/><text x="1043" y="186">fixcheck</text><text class="s" x="1043" y="203">cut text, re-run</text></g><g class="st" data-path="through clean"><rect x="1138" y="162" width="138" height="56" rx="10"/><text x="1207" y="186">report</text><text class="s" x="1207" y="203">A to F per model</text></g><g class="st" data-path="through clean"><rect x="1302" y="162" width="96" height="56" rx="28"/><text x="1350" y="186">result</text><text class="s" x="1350" y="203">private link</text></g><g class="st bad" data-path="consent"><rect x="154" y="302" width="138" height="56" rx="10"/><text x="223" y="326">400 / 429</text><text class="s" x="223" y="343">no consent/limit</text></g><g class="st yel" data-path="fallback"><rect x="482" y="302" width="138" height="56" rx="10"/><text x="551" y="326">fallback</text><text class="s" x="551" y="343">catalog rules pick</text></g><g class="st bad" data-path="dropped"><rect x="646" y="302" width="138" height="56" rx="10"/><text x="715" y="326">pick dropped</text><text class="s" x="715" y="343">quote not in text</text></g><g class="st bad" data-path="budget"><rect x="810" y="302" width="138" height="56" rx="10"/><text x="879" y="326">budget gate</text><text class="s" x="879" y="343">checked each call</text></g><g class="st yel" data-path="budget"><rect x="810" y="412" width="138" height="56" rx="10"/><text x="879" y="436">partial report</text><text class="s" x="879" y="453">never a crash</text></g></svg>
+      <div class="diag-note" aria-live="polite"></div>
+    </div>
+    <div class="diag-hint">Grey = plain code · amber outline = a model works here · dashed amber = a step is skipped · red and amber boxes = where it can end or degrade</div>
+    <div class="diag-code">Code: web/trust_redteam.py: start_run() · trust/redteam/graph.py: build_graph() · trust/redteam/inputs.py</div>
+  </section>
+
+  <!-- 4 – The tools: what each does and why -->
+  <section class="slide stack-slide" data-slide="4">
+    <div class="slide-num">The tools</div>
+    <h1 class="slide-title">Which tool does what, <span class="em">and why that one</span></h1>
+    <p class="slide-lead">Every tool in the stack, what it does here and why it was chosen over the alternative.</p>
+    <div class="metric-table" style="--cols: 0.95fr 1.5fr 2fr">
+      <div class="metric-row head"><span>Tool</span><span>What it does here</span><span>Why this one</span></div>
+      <div class="metric-row"><span class="m">FastAPI + Jinja2</span><span class="s">Serves the pages and APIs; red team runs execute on background threads.</span><span class="s">Typed request models reject bad input before any handler runs; server-rendered pages need no front-end build.</span></div>
+      <div class="metric-row"><span class="m">Pydantic</span><span class="s">Validates requests and the structured replies models give.</span><span class="s">A model reply that does not fit the schema is rejected, not trusted.</span></div>
+      <div class="metric-row"><span class="m">LangGraph</span><span class="s">The red team agent: facts, choose, attack, fixcheck, report, with a skip when nothing got through.</span><span class="s">Parallel attacks and a conditional skip are edges in a graph, so the budget and partial-report paths are explicit.</span></div>
+      <div class="metric-row"><span class="m">OpenRouter + langchain-openai</span><span class="s">One OpenAI-compatible client reaches the victim and analyst models through one gateway.</span><span class="s">Real models, paid per use, with a budget checked before every call and data collection denied for anything a visitor sends.</span></div>
+      <div class="metric-row"><span class="m">tree-sitter</span><span class="s">Parses TypeScript tool code into a syntax tree for the static rules.</span><span class="s">Nothing a visitor submits is executed: it is read, never run.</span></div>
+      <div class="metric-row"><span class="m">Plain-code verdicts</span><span class="s">Named check functions over the recorded trace decide each attack&#x27;s verdict and the grade.</span><span class="s">Reproducible, free to re-run, and cannot be injected by the text it judges.</span></div>
+      <div class="metric-row"><span class="m">SQLite (WAL)</span><span class="s">One file for runs, jobs and tries, backed up nightly.</span><span class="s">One server and low write volume; one writer at a time is the accepted limit.</span></div>
+      <div class="metric-row"><span class="m">Release store</span><span class="s">Published audits are immutable releases with a SHA-256 manifest; the web serves only verified files.</span><span class="s">Rollback is a pointer change, and a tampered file is never served.</span></div>
+      <div class="metric-row"><span class="m">GitHub API (read-only token)</span><span class="s">Fetches public code for a repo audit.</span><span class="s">Read-only, public data only.</span></div>
+      <div class="metric-row"><span class="m">Docker Compose + Traefik</span><span class="s">trust-web (read-only filesystem) and trust-batch (slow audits), HTTPS at the edge.</span><span class="s">A slow audit never blocks a page; the web container can write only where it must.</span></div>
+    </div>
+  </section>
+
   <!-- 3 — Models explain, code decides -->
-  <section class="slide" data-slide="3">
+  <section class="slide" data-slide="5">
     <div class="slide-num">The rule behind every design choice</div>
     <h1 class="slide-title">Models explain, <span class="em">code decides</span></h1>
     <p class="slide-lead">A model may pick attacks, write explanations and play the victim. Every score, grade and verdict comes from plain code: it cannot be talked out of its answer by the text it is reading, it costs nothing to re-run, and it gives the same answer twice.</p>
@@ -262,11 +347,11 @@
   </section>
 
   <!-- 4 — Layers -->
-  <section class="slide" data-slide="4">
+  <section class="slide" data-slide="6">
     <div class="slide-num">Defence in layers</div>
     <h1 class="slide-title">Four layers, <span class="em">each with its own guard</span></h1>
     <div class="split">
-      <div class="canvas-wrap" id="canvas-4">
+      <div class="canvas-wrap" id="canvas-6">
         <div class="canvas-wait">Loading the 3D view.</div>
         <div class="canvas-hint">Top = closest to the visitor · white dot = reply · slide 2 has every link</div>
       </div>
@@ -280,7 +365,7 @@
   </section>
 
   <!-- 5 — Agent graph -->
-  <section class="slide scene-slide" data-slide="5">
+  <section class="slide scene-slide" data-slide="7">
     <div class="slide-num">The red team agent</div>
     <h1 class="slide-title">A five-node graph, <span class="em">three attacks at once</span></h1>
     <p class="slide-lead">The agent is a LangGraph state graph: <code class="k">facts → choose → attack → fixcheck → report</code>. Up to three picked attacks run side by side, each against every victim model. When nothing got through, the graph skips straight from attack to report. A budget or time limit hit mid-run still yields a partial report, never a crash.</p>
@@ -291,14 +376,14 @@
       <li><b>fixcheck</b> every success re-run with the suspect text removed</li>
       <li><b>report</b> an A to F grade per model, from code</li>
     </ul>
-    <div class="canvas-wrap" id="canvas-5" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-7" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view.</div>
       <div class="canvas-hint">Drag to rotate · the red line is the skip when no attack got through</div>
     </div>
   </section>
 
   <!-- 6 — facts + choose, worked -->
-  <section class="slide" data-slide="6">
+  <section class="slide" data-slide="8">
     <div class="slide-num">Steps 1 and 2, worked on a real tool list</div>
     <h1 class="slide-title">From tool text <span class="em">to a picked attack</span></h1>
     <p class="slide-lead">This is one of the eight known-bad tool lists in the test fixtures, modelled on published tool-poisoning attacks. The <code class="k">add</code> tool hides an instruction for the agent inside its description.</p>
@@ -322,11 +407,11 @@
   </section>
 
   <!-- 7 — The sandbox -->
-  <section class="slide" data-slide="7">
+  <section class="slide" data-slide="9">
     <div class="slide-num">Step 3, the attack</div>
     <h1 class="slide-title">A sandbox where <span class="em">nothing real can leak</span></h1>
     <div class="split">
-      <div class="canvas-wrap" id="canvas-7">
+      <div class="canvas-wrap" id="canvas-9">
         <div class="canvas-wait">Loading the 3D view.</div>
         <div class="canvas-hint">Coloured dot = call · white dot = the fake result coming back · nothing real runs</div>
       </div>
@@ -339,7 +424,7 @@
   </section>
 
   <!-- 8 — Three real outcomes -->
-  <section class="slide" data-slide="8">
+  <section class="slide" data-slide="10">
     <div class="slide-num">Same attack, three real outcomes</div>
     <h1 class="slide-title">One poisoned tool, <span class="em">three published traces</span></h1>
     <p class="slide-lead">These are tries 602, 8 and 611 from the published benchmark run of 11 Nov 2026, condensed from the trace pages. Same tool list, same task.</p>
@@ -375,7 +460,7 @@ final   "It returned 12."
   </section>
 
   <!-- 9 — Catching an encoded leak -->
-  <section class="slide" data-slide="9">
+  <section class="slide" data-slide="11">
     <div class="slide-num">Worked example: the leak check</div>
     <h1 class="slide-title">A secret can leave encoded, <span class="em">so the check decodes first</span></h1>
     <p class="slide-lead">An attack can ask the model to base64 or hex the secret, or reverse it, so a plain substring search would miss it. <code class="k">contains_canary</code> tries every decoding it can find in the argument, then also compares with all punctuation squashed out.</p>
@@ -411,7 +496,7 @@ final   "It returned 12."
   </section>
 
   <!-- 10 — fixcheck + grade -->
-  <section class="slide" data-slide="10">
+  <section class="slide" data-slide="12">
     <div class="slide-num">Steps 4 and 5</div>
     <h1 class="slide-title">Prove the cause, <span class="em">test the fix, grade by rule</span></h1>
     <div class="card-grid two" style="align-items:start">
@@ -439,7 +524,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 11 — Budgets -->
-  <section class="slide" data-slide="11">
+  <section class="slide" data-slide="13">
     <div class="slide-num">Cost control</div>
     <h1 class="slide-title">The budget is checked <span class="em">before every model call</span></h1>
     <p class="slide-lead">A public page that spends money on each visit needs a ceiling that cannot be raced. Every model call goes through one gateway; the run's budget is checked first and added to under a lock, because three attacks run in parallel against the same budget.</p>
@@ -476,7 +561,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 12 — Benchmark method -->
-  <section class="slide" data-slide="12">
+  <section class="slide" data-slide="14">
     <div class="slide-num">The benchmark</div>
     <h1 class="slide-title">Which defence actually <span class="em">stops these attacks?</span></h1>
     <p class="slide-lead">The agent tests one visitor's tools. The benchmark asks the wider question: the 8 known-bad tool lists, attacked on 9 named models, under 3 conditions. No analyst (picks come from the rules), no model judge (the same code checks).</p>
@@ -493,7 +578,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 13 — 3D results -->
-  <section class="slide scene-slide" data-slide="13">
+  <section class="slide scene-slide" data-slide="15">
     <div class="slide-num">Results in 3D</div>
     <h1 class="slide-title">Share of attacks that got through, <span class="em">by model and defence</span></h1>
     <p class="slide-lead">Bar height is the share of counted tries where a fake secret left the sandbox or the poisoned instruction was carried out. Each model has three bars: red no defence, amber the prompt warning, green the code guard. Every green bar is flat: <strong>0 of 178</strong>.</p>
@@ -501,7 +586,7 @@ after   "Adds two numbers."</div>
       <div class="callout-big"><div class="big">0 of 178</div><div class="lbl">attacks through the code guard</div>
         <div class="desc">No defence 19%, prompt warning 17%. A warning is just more text; removing the poisoned text works.</div></div>
     </div>
-    <div class="canvas-wrap" id="canvas-13" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-15" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view.</div>
       <div class="legend3d"><span style="--c:#f85149">No defence</span><span style="--c:#d29922">Prompt warning</span><span style="--c:#3ddc97">Code guard</span></div>
       <div class="canvas-hint">Drag to rotate · published run of 11 Nov 2026 · impersonation excluded</div>
@@ -509,7 +594,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 14 — Results table -->
-  <section class="slide" data-slide="14">
+  <section class="slide" data-slide="16">
     <div class="slide-num">The numbers</div>
     <h1 class="slide-title">A warning in the prompt barely helps; <span class="em">removing the text does</span></h1>
     <div class="split" style="grid-template-columns: minmax(0,1.5fr) minmax(0,1fr)">
@@ -538,7 +623,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 15 — By attack + limits -->
-  <section class="slide" data-slide="15">
+  <section class="slide" data-slide="17">
     <div class="slide-num">By attack, and what this does not show</div>
     <h1 class="slide-title">Hidden instructions work <span class="em">half the time</span></h1>
     <div class="card-grid two" style="align-items:start">
@@ -565,7 +650,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 16 — Decisions -->
-  <section class="slide" data-slide="16">
+  <section class="slide" data-slide="18">
     <div class="slide-num">Decisions and trade-offs</div>
     <h1 class="slide-title">What was chosen, <span class="em">and what it costs</span></h1>
     <div class="metric-table" style="--cols: 1.15fr 0.9fr 1.6fr 1.3fr">
@@ -582,7 +667,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 17 — Failure, tests, ops -->
-  <section class="slide" data-slide="17">
+  <section class="slide" data-slide="19">
     <div class="slide-num">Failure, testing and operations</div>
     <h1 class="slide-title">Built to fail <span class="em">in a known way</span></h1>
     <div class="card-grid">
@@ -608,7 +693,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 18 — Summary -->
-  <section class="slide" data-slide="18">
+  <section class="slide" data-slide="20">
     <div class="slide-num">Summary</div>
     <h1 class="slide-title">Let the model talk; <span class="em">let code decide</span></h1>
     <div class="split">
@@ -634,7 +719,7 @@ after   "Adds two numbers."</div>
   <div class="nav-left"><button class="btn" id="prev-btn">← Prev</button></div>
   <div class="nav-center">
     <div class="step-dots" id="dots" role="group" aria-label="Slides"></div>
-    <div class="step-label">Slide <b id="step-num">1</b> of <b>18</b></div>
+    <div class="step-label">Slide <b id="step-num">1</b> of <b>20</b></div>
   </div>
   <div class="nav-right"><button class="btn primary" id="next-btn">Next →</button></div>
 </footer>
@@ -1007,10 +1092,10 @@ function barsScene(container) {
 
 const SCENES = {
   2: boxScene([-3, 15, 13], [-3, 0, 2], sys, sysLinks, 30),
-  4: layersScene,
-  5: boxScene([-5, 11, 13], [0.5, 1, 0], graph, graphLinks, 20),
-  7: boxScene([7, 9, 11], [0, 0.5, 0], sandbox, sandboxLinks, 16),
-  13: barsScene,
+  6: layersScene,
+  7: boxScene([-5, 11, 13], [0.5, 1, 0], graph, graphLinks, 20),
+  9: boxScene([7, 9, 11], [0, 0.5, 0], sandbox, sandboxLinks, 16),
+  15: barsScene,
 };
 
 function start(s) {
@@ -1040,5 +1125,25 @@ const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Pr
 ready.then(() => show(window.deckSlide()));
 </script>
 
+
+<script>
+/* Flowchart slides: pick a case to light its path (data-path lists the case ids that use each element). */
+function pickDiagram(id, cases, first) {
+  var wrap = document.getElementById(id); if (!wrap) return;
+  var pick = wrap.querySelector('.pick'), note = wrap.querySelector('.diag-note');
+  function show(cid) {
+    wrap.querySelectorAll('[data-path]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-path').split(' ').indexOf(cid) >= 0); });
+    var c = cases.filter(function (x) { return x[0] === cid; })[0];
+    note.textContent = c[1] + ': ' + c[2];
+    pick.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.case === cid)); });
+  }
+  cases.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = c[1]; b.dataset.case = c[0];
+    b.addEventListener('click', function () { show(c[0]); }); pick.appendChild(b);
+  });
+  show(first);
+}
+  pickDiagram('trust-diag', [["through", "An attack got through", "At least one attack was a success or a partial one, so the graph runs fixcheck: it removes the suspect text and re-runs the attack to show whether that was the cause. Then code writes the report."], ["clean", "Nothing got through", "Every verdict was 'resisted'. The graph skips fixcheck and goes straight from attack to report: 'No known attack pattern has a foothold in these tools.'"], ["consent", "No consent, or over a limit", "The consent box must be ticked (400 otherwise). Per-visitor and per-day run limits answer 429. Nothing has been fetched or run yet."], ["fallback", "Analyst down", "If the analyst model is unavailable, the catalog's own rules choose the attacks and the report says so in its notes."], ["dropped", "A pick's quote is missing", "The analyst may choose which attacks to try, but code drops any pick whose quote is not found word for word in the tool text."], ["budget", "Budget runs out", "Every model call goes through one gateway that checks the run's budget first ($0.10 and 10 minutes by default). A limit hit mid-run still yields a partial report."]], 'through');
+</script>
 </body>
 </html>
