@@ -127,3 +127,7 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 - That it tests a running MCP server, or what tools return at runtime. It reads descriptions and, for a repo, the source.
 - That a clean run is proof of safety.
 - That the rules check always shows a summary from a model.
+
+## Try it
+
+Sample tool lists and public repos to try the Rules check and the Red team are in `test-data/` next to this file (start with `test-data/README.md`).
