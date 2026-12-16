@@ -67,7 +67,7 @@ def test_unsafe_filenames_are_rejected(c, filename):
 
 
 def test_byok_section_and_script_never_send_the_key_to_this_site(c):
-    html = c.get("/check").text
+    html = c.get("/check?mode=audit").text
     assert 'id="byok-key"' in html and 'name="apikey"' not in html   # no name: a no-JS submit cannot carry the key
     js = c.get("/static/trust-byok.js").text
     assert "https://api.anthropic.com/v1/messages" in js and "anthropic-dangerous-direct-browser-access" in js

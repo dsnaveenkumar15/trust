@@ -25,6 +25,7 @@ detail.
 | 2026-10-11 | Batch audit reviews paused from the owner's console (no public output); the private report lists recent runs and batch jobs (metadata only) for the console |
 | 2026-11-11 | Red Team benchmark (`/benchmark`): the 8 known-bad tool lists on named models under three conditions (no defence, prompt warning, code guard), 3-5 tries per cell, code verdicts, no analyst; owner-run CLI with a hard spending cap and a publish step |
 | 2026-11-12 | Engineering explainer deck (`docs/trust/explainer.html`): 18 slides with 3D diagrams of the system, layers, agent graph and sandbox, three real benchmark traces, and the published results; every number checked against the code |
+| 2026-12-16 | Check a server and Red Team merged into one page, Test a server (`/check`), with a switch: Rules check, AI audit (your key), Red team (`?mode=audit`, `?mode=redteam`); `/redteam` redirects. Each mode explained on the page. Deck gained a flowchart, tech-stack and how-to-use slide; red-team test data added in `docs/trust/test-data`. |
 
 ## Open items
 

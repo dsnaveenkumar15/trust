@@ -35,14 +35,14 @@ def test_the_admin_page_shows_red_team_spend_switch_and_recent_runs(c):
 def test_the_switch_stops_new_runs_and_the_page_says_so(c):
     assert c.post("/admin/redteam/toggle", auth=AUTH, headers=SAME, follow_redirects=False).status_code == 303
     assert not runs.STORE.is_enabled(c.conn)
-    assert "not taking new runs" in c.get("/redteam").text
+    assert "not taking new runs" in c.get("/check?mode=redteam").text
     assert "Turn new runs on" in c.get("/admin", auth=AUTH).text
 
 
 def test_the_switch_turns_runs_back_on(c):
     c.post("/admin/redteam/toggle", auth=AUTH, headers=SAME)
     c.post("/admin/redteam/toggle", auth=AUTH, headers=SAME)
-    assert runs.STORE.is_enabled(c.conn) and "not taking new runs" not in c.get("/redteam").text
+    assert runs.STORE.is_enabled(c.conn) and "not taking new runs" not in c.get("/check?mode=redteam").text
 
 
 def test_the_switch_needs_the_owner_and_the_same_site(c):

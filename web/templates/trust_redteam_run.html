@@ -50,7 +50,7 @@
 {% else %}
   <h1>This run stopped</h1>
   <p class="notice">{{ run.result.reason if run.result and run.result.reason else message }}</p>
-  <p><a href="/redteam">Start another run</a></p>
+  <p><a href="/check?mode=redteam">Start another run</a></p>
 {% endif %}
 </div>
 <script src="/static/trust-redteam.js"></script>

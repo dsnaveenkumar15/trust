@@ -1,11 +1,5 @@
-{% extends "trust_base.html" %}
-{% block title %}Red Team · {{ meta.name }}{% endblock %}
-{% block content %}
-<section class="rt-intro">
-  <h1>Red Team</h1>
-  <p>Give it an MCP server's tools. An agent attacks them in a sandbox with known attack patterns and shows what got through, with proof and a tested fix. Nothing you submit is run; results are private and deleted after 7 days.</p>
-  <p><a href="/benchmark">See the benchmark</a>: how often these attacks get through to real models, and which defence works.</p>
-</section>
+<p>Give it an MCP server's tools. An agent attacks them in a sandbox with known attack patterns and shows what got through, with proof and a tested fix. Nothing you submit is run; results are private and deleted after 7 days.</p>
+<p><a href="/benchmark">See the benchmark</a>: how often these attacks get through to real models, and which defence works.</p>
 <div class="rt-layout">
 {% if available %}
 <form id="rt-form" class="rt-form">
@@ -39,5 +33,3 @@
   <li><h3>Victim agents</h3><p>A careful model and a small, cheap one each get fake tools, planted fake secrets and a harmless task; plain code checks what each did.</p></li>
   <li><h3>Proof and fix</h3><p>Every success is re-run with the suspect text rewritten, to show the cause and test the fix.</p></li>
 </ol>
-<script src="/static/trust-redteam.js"></script>
-{% endblock %}

@@ -156,3 +156,14 @@
 .planet-trust .bench-low { background: var(--sev-high-soft); }
 .planet-trust .bench-none { background: var(--ok-soft); }
 .planet-trust .bench-grid tbody th::first-letter { text-transform: none; }    /* model ids keep their real case */
+
+/* Test a server: the switch between the three ways to test, and the guide to them */
+.planet-trust .switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.planet-trust .switch a { border: 1px solid var(--rule); border-radius: 999px; padding: 4px 14px; text-decoration: none; }
+.planet-trust .switch a[aria-current="page"] { border-color: currentColor; font-weight: 600; }
+.planet-trust .mode-guide { margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 8px; }
+.planet-trust .mode-guide h2 { margin-top: 0; font-size: 1rem; }
+.planet-trust .mode-guide dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; }
+.planet-trust .mode-guide dt { font-weight: 600; }
+.planet-trust .mode-guide dd { margin: 0; }
+@media (max-width: 700px) { .planet-trust .mode-guide dl { grid-template-columns: 1fr; } }

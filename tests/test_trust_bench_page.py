@@ -82,7 +82,7 @@ def test_json_without_a_run_is_404(app):
 
 
 def test_redteam_page_links_to_benchmark(app):
-    assert 'href="/benchmark"' in client(app).get("/redteam").text
+    assert 'href="/benchmark"' in client(app).get("/check?mode=redteam").text
 
 
 def test_benchmark_only_on_the_trust_host(app):

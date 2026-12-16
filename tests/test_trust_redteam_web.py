@@ -43,9 +43,9 @@ def wait(app, rid):
 
 
 def test_page_is_served_on_trust_only(app):
-    html = client(app).get("/redteam").text
+    html = client(app).get("/check?mode=redteam").text
     assert 'id="rt-form"' in html and "/static/trust-redteam.js" in html and 'name="kind"' in html
-    assert TestClient(app, base_url="http://radar.localhost").get("/redteam").status_code == 404
+    assert TestClient(app, base_url="http://radar.localhost").get("/check?mode=redteam").status_code == 404
 
 
 def test_consent_and_same_origin_are_required(app):
@@ -88,7 +88,7 @@ def test_rate_limit_per_visitor(app):
 
 def test_switched_off_page_says_so(tmp_path, monkeypatch):
     monkeypatch.setenv("REDTEAM_ENABLED", "0")
-    html = TestClient(create_app(make_settings(tmp_path)), base_url="http://trust.localhost").get("/redteam").text
+    html = TestClient(create_app(make_settings(tmp_path)), base_url="http://trust.localhost").get("/check?mode=redteam").text
     assert "not taking new runs" in html
 
 
@@ -99,7 +99,7 @@ def test_unknown_or_malformed_ids_are_404(app):
 
 def test_trust_pages_link_to_the_red_team(app):
     c = client(app)
-    assert 'href="/redteam"' in c.get("/").text and 'href="/redteam"' in c.get("/check").text
+    assert 'href="/check?mode=redteam"' in c.get("/").text and 'href="/check?mode=redteam"' in c.get("/check").text
 
 
 def test_a_two_victim_run_shows_both_models_and_never_a_model_name(tmp_path, monkeypatch):

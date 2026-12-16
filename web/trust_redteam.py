@@ -5,7 +5,7 @@ import time
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from core.agent.stream import follow
@@ -46,12 +46,21 @@ def _run_or_404(conn, run_id: str) -> dict:
     return run
 
 
-@router.get("/redteam", response_class=HTMLResponse)
-def redteam_page(request: Request, conn=Depends(_db)):
-    from web.app import render as page
-    cfg = request.app.state.redteam_config
-    available = cfg.enabled and STORE.is_enabled(conn) and STORE.day_spend(conn, time.time()) < cfg.daily_usd
-    return page(request, "trust_redteam.html", available=available)
+def redteam_available(request: Request) -> bool:
+    """Whether the red team takes new runs now: switched on in config, by the owner, and under the day's spend cap."""
+    conn = connect(request.app.state.settings.db_path)
+    try:
+        STORE.ensure_schema(conn)
+        cfg = request.app.state.redteam_config
+        return cfg.enabled and STORE.is_enabled(conn) and STORE.day_spend(conn, time.time()) < cfg.daily_usd
+    finally:
+        conn.close()
+
+
+@router.get("/redteam")
+def redteam_page():
+    """The red team now lives on the Test a server page; the old address keeps working."""
+    return RedirectResponse("/check?mode=redteam", status_code=301)
 
 
 @router.post("/api/redteam/runs")

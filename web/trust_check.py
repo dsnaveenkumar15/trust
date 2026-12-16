@@ -88,10 +88,18 @@ def explain(request: Request, findings: list[Finding]) -> str | None:
 router = APIRouter(dependencies=[Depends(trust_only)])
 
 
+MODES = (("rules", "/check", "Rules check"), ("audit", "/check?mode=audit", "AI audit, your key"),
+         ("redteam", "/check?mode=redteam", "Red team"))
+
+
 @router.get("/check", response_class=HTMLResponse)
-def check_page(request: Request):
+def check_page(request: Request, mode: str = "rules"):
     from web.app import render   # local import: web.app includes this router
-    return render(request, "trust_check.html", byok_models=("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4-5"))
+    from web.trust_redteam import redteam_available
+    mode = mode if mode in {key for key, _, _ in MODES} else "rules"
+    return render(request, "trust_check.html", mode=mode, modes=MODES,
+                  byok_models=("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4-5"),
+                  available=redteam_available(request) if mode == "redteam" else None)
 
 
 @router.post("/api/check")

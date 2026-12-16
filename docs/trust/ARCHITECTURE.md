@@ -10,11 +10,11 @@ Last reviewed: 2026-10-09.
 
 | Feature | Where | How |
 |---|---|---|
-| Check a tool list | `/check` | A visitor pastes an MCP server's `tools/list`; the rules engine reports risky descriptions and capabilities. No model, nothing stored |
-| Bring-your-own-key review | `/check` | The visitor's browser calls the model provider with the visitor's own key; the key never reaches the server |
+| Check a tool list (Rules check) | `/check` | A visitor pastes an MCP server's `tools/list`; the rules engine reports risky descriptions and capabilities. No model, nothing stored |
+| Bring-your-own-key review (AI audit) | `/check?mode=audit` | The visitor's browser calls the model provider with the visitor's own key; the key never reaches the server |
 | Methodology | `/methodology` | Every rule, its severity and what it looks for |
 | Audit directory | `/` | Published audits of MCP servers. Production publishes no third-party grades (`TRUST_THIRD_PARTY` unset), so the home shows the checker beside a live-rules example |
-| Red Team agent | `/redteam` | Attacks a pasted tool list or a public GitHub repository with real models and reports what got through (section 4) |
+| Red Team agent | `/check?mode=redteam` (`/redteam` redirects there) | Attacks a pasted tool list or a public GitHub repository with real models and reports what got through (section 4) |
 
 The rule that runs through all of it: **models explain, code decides.** Scores, grades and verdicts come from code;
 a model's statement is used only when its evidence checks out.
@@ -74,7 +74,7 @@ flowchart LR
 - **Current state (2026-10-11):** batch is switched off in the owner's console, so audits wait and make no model calls.
   Production publishes no third-party grades, so the reviews had no public output.
 
-## 4. The Red Team agent (`/redteam`)
+## 4. The Red Team agent (`/check?mode=redteam`)
 
 ```mermaid
 sequenceDiagram
@@ -248,7 +248,7 @@ is off. Runs that started before continue to their limits.
 
 1. Open `https://trust.naveenlabs.tech/admin` and log in.
 2. Push "Turn new runs off".
-3. Open `https://trust.naveenlabs.tech/redteam`. Make sure that it shows "The red team is not taking new runs right
+3. Open `https://trust.naveenlabs.tech/check?mode=redteam`. Make sure that it shows "The red team is not taking new runs right
    now".
 
 To keep the Red Team off after a restart, also set `REDTEAM_ENABLED=0` in `/opt/trust/.env`. Then do this command:

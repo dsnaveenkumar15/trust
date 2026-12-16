@@ -65,7 +65,7 @@ $env:PUBLIC_SCHEME="http"; $env:PUBLIC_PORT=":8000"
 .venv\Scripts\python -m uvicorn web.app:build --factory --port 8000
 ```
 
-Then open http://trust.localhost:8000 (directory), `/check` (manifest check and BYOK) and `/methodology`.
+Then open http://trust.localhost:8000 (directory), `/check` (Test a server: rules check, bring-your-own-key audit, red team; switch with `?mode=audit` or `?mode=redteam`) and `/methodology`.
 
 - **Look:** Trust has its own theme pack in `web/static/themes/trust/` (security console: cool slate, IBM Plex, shield
   mark, severity colours, dark by default). The home is a console with the working checker beside the live-rules

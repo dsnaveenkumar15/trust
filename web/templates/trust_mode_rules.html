@@ -1,0 +1,6 @@
+<p>Paste the JSON your MCP server returns for <span class="mono">tools/list</span>. The description rules run instantly; nothing is stored.</p>
+<form id="check-form">
+  <textarea name="manifest" aria-label="Tool manifest JSON" placeholder='{"tools": [{"name": "add", "description": "Adds two numbers."}]}' required></textarea>
+  <p><button type="submit">Check</button></p>
+</form>
+<div id="check-result" aria-live="polite"></div>

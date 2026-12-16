@@ -1,0 +1,14 @@
+<p class="muted">Runs an AI review of the same kind used for audits, from your browser with your own API key. The key goes only to the model provider's API; it is never sent to this site and never stored.</p>
+
+<p class="muted">Runs an AI review of the same kind used for audits, from your browser with your own API key. The key goes only to the model provider's API; it is never sent to this site and never stored.</p>
+<form id="byok-form">
+  <textarea name="manifest" aria-label="Tool manifest JSON" required></textarea>
+  <p><input type="text" name="filename" value="server.py" aria-label="Source file name"></p>
+  <textarea name="code" aria-label="Server source code (optional)" placeholder="optional: paste one server source file"></textarea>
+  <p>
+    <select name="model" aria-label="Model size">{% for m in byok_models %}<option value="{{ m }}">{{ m | model_label }}</option>{% endfor %}</select>
+    <input type="password" id="byok-key" autocomplete="off" aria-label="API key" placeholder="your API key" required>
+    <button type="submit">Run deep audit</button>
+  </p>
+</form>
+<div id="byok-result" aria-live="polite"></div>
