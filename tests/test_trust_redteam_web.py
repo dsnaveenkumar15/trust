@@ -102,7 +102,7 @@ def test_trust_pages_link_to_the_red_team(app):
     assert 'href="/check?mode=redteam"' in c.get("/").text and 'href="/check?mode=redteam"' in c.get("/check").text
 
 
-def test_a_two_victim_run_shows_both_models_and_never_a_model_name(tmp_path, monkeypatch):
+def test_a_two_victim_run_shows_both_models_with_their_names(tmp_path, monkeypatch):
     for k, v in {**ON, "REDTEAM_SMALL_MODELS": "tiny/secret-model-name"}.items():
         monkeypatch.setenv(k, v)
     a = create_app(make_settings(tmp_path))
@@ -111,8 +111,20 @@ def test_a_two_victim_run_shows_both_models_and_never_a_model_name(tmp_path, mon
     rid = start(c).json()["id"]
     wait(a, rid)
     html = c.get(f"/redteam/r/{rid}").text
-    assert "Careful model" in html and "Small model" in html and "secret-model-name" not in html
+    assert "Careful model" in html and "Small model" in html and "tiny/secret-model-name" in html
     assert "tiny/secret-model-name" in json.dumps(c.get(f"/redteam/r/{rid}.json").json())
+    assert "Small model (tiny/secret-model-name)" in c.get(f"/redteam/r/{rid}.md").text
+
+
+def test_a_one_victim_run_names_its_model_too(tmp_path, monkeypatch):
+    for k, v in {**ON, "REDTEAM_FAST_MODELS": "acme/careful-one"}.items():
+        monkeypatch.setenv(k, v)
+    a = create_app(make_settings(tmp_path))
+    a.state.redteam_factory = lambda name: FakeModel(analyst=[RuntimeError("x")], victim=leaky)
+    c = client(a)
+    rid = start(c).json()["id"]
+    wait(a, rid)
+    assert "Tested on" in c.get(f"/redteam/r/{rid}").text and "acme/careful-one" in c.get(f"/redteam/r/{rid}").text
 
 
 def test_the_report_says_each_attack_is_one_try_per_model_and_results_can_vary(app):

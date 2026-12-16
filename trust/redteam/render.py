@@ -76,7 +76,7 @@ def markdown(result: dict) -> str:
         lines.append(result["grade_note"])
     for v in result.get("victims") or []:
         if len(result["victims"]) > 1:
-            lines.append(f"- {v['label']}: grade {v['grade'] or 'none'}")
+            lines.append(f"- {v['label']}{' (' + v['model'] + ')' if v.get('model') else ''}: grade {v['grade'] or 'none'}")
     t = result["target"]
     lines += ["", f"Target: {t['repo'] + ' @ ' + (t['sha'] or '')[:12] if t['repo'] else 'pasted tool list'} "
                   f"({len(t['tools'])} tools)", ""]

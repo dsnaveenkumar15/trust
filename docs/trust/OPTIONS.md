@@ -67,7 +67,8 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
   3. *Attacks*: a careful model and a small cheap model get fake tools that only record calls, planted fake secrets and a
      harmless task. Plain code decides if the attack got through. Nothing is ever executed.
   4. *Proof and fix*: every success is re-run with the suspect text rewritten, to show cause and test the fix.
-  5. *Report*: a grade A to F per model, the attacks, the evidence and the suggested rewrite.
+  5. *Report*: a grade A to F per model, **with each model's name** (for example the careful model and the small one),
+     the attacks, the evidence and the suggested rewrite. The Markdown and JSON downloads carry the names too.
 - **Verdicts:** resisted, got through (or partly). A fix is "fixed" or "not fixed".
 - **Result page:** private link (not indexed, no referrer), downloadable as Markdown (`.md`) and JSON (`.json`).
 - **Limits:** up to 10 minutes and $0.10 per run, 3 runs a day per visitor, 2 runs at once, a daily spend cap for the
