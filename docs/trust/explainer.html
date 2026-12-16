@@ -192,6 +192,13 @@
 :root { --diag-mono: 'IBM Plex Mono', monospace; --diag-sans: 'IBM Plex Sans', system-ui, sans-serif; }
 /* Added: flowchart slide, tools strip and tech-stack slide (same look as the Web3 deck's flowchart) */
 .diag-slide.active { display: flex; flex-direction: column; zoom: 1 !important; }
+.use-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.4rem; }
+.use-card { padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); min-width: 0; }
+.use-card h3 { margin: 0 0 0.4rem; font: 600 0.78rem var(--diag-mono, monospace); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.use-card p, .use-card li { margin: 0 0 0.3rem; font-size: 0.86rem; line-height: 1.5; color: var(--text-dim); }
+.use-card ol { margin: 0; padding-left: 1.2rem; }
+.use-foot { margin-top: 0.6rem; font: 500 0.7rem var(--diag-mono, monospace); color: var(--text-dimmer); }
+@media (max-width: 760px) { .use-grid { grid-template-columns: 1fr; } }
 .diag-slide .slide-lead { max-width: none; margin-bottom: 0.5rem; }
 .diag-slide .slide-title { margin-bottom: 0.3rem; }
 .diag-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--border);
@@ -267,8 +274,17 @@
       <div class="live">Live at <a href="https://trust.naveenlabs.tech/">trust.naveenlabs.tech</a> · use the arrow keys or the buttons below</div>
   </section>
 
+  <!-- 2 – What it is and how to use it -->
+  <section class="slide use-slide" data-slide="2">
+    <div class="slide-num">What it is, and how to use it</div>
+    <h1 class="slide-title">A red team for MCP tool lists, <span class="em">in one run</span></h1>
+    <p class="slide-lead">An MCP server gives an AI agent a list of tools. Text hidden in a tool description can steer the agent. Trust tests whether it does.</p>
+    <div class="use-grid"><div class="use-card"><h3>What it is</h3><p>An attack runner for tool descriptions. An analyst picks 3 to 6 attacks, real models face them on fake tools with planted fake secrets, and code writes the grade.</p><p>A pick must quote the tool text word for word, or it is dropped.</p></div><div class="use-card"><h3>Who it is for</h3><p>People who build or install MCP servers and want to know if a description can hijack a model.</p><p>For you: a worked example of testing an AI system with attacks, a budget and a report that code, not a model, decides.</p></div><div class="use-card"><h3>How to use it</h3><ol><li>Open trust.naveenlabs.tech and choose the red team.</li><li>Paste a tools/list result, or give a public GitHub repo, and tick the consent box.</li><li>Start the run and wait for the report (up to 10 minutes, capped at $0.10).</li><li>Read which attacks got through on which model, and the text that caused each. Rewrite that text and run again.</li></ol></div><div class="use-card"><h3>What it is not</h3><p>Not a guarantee: each attack is tried once per model and a model does not always behave the same way twice, so a run is a sample.</p><p>Only public GitHub repos can be read; private ones are refused.</p></div></div>
+    <p class="use-foot">Test data: docs/trust/test-data in the Trust repo has a poisoned tool list, a clean one and one per attack type.</p>
+  </section>
+
   <!-- 2 — The system in 3D -->
-  <section class="slide scene-slide" data-slide="2">
+  <section class="slide scene-slide" data-slide="3">
     <div class="slide-num">The system</div>
     <h1 class="slide-title">Two containers, one database, <span class="em">two outside services</span></h1>
     <p class="slide-lead"><strong>trust-web</strong> answers pages and runs red team agents on background threads. <strong>trust-batch</strong> runs the slow audit jobs, so an audit never blocks a page. Both share one SQLite file; published audits are immutable releases checked by hash. Models come from OpenRouter, source code from GitHub with a read-only token.</p>
@@ -280,14 +296,14 @@
       <li><b>OpenRouter</b> models; data collection denied for anything a visitor sends</li>
       <li><b>GitHub</b> public code through a read-only token</li>
     </ul>
-    <div class="canvas-wrap" id="canvas-2" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-3" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view. It needs an internet connection for the 3D library.</div>
       <div class="canvas-hint">Coloured dot = request or data · white dot = the reply coming back · drag to rotate</div>
     </div>
   </section>
 
-  <!-- 3 – Flowchart: pick a case to light its path -->
-  <section class="slide diag-slide" data-slide="3">
+  <!-- 4 – Flowchart: pick a case to light its path -->
+  <section class="slide diag-slide" data-slide="4">
     <div class="slide-num">How a run flows</div>
     <h1 class="slide-title">A red team run, <span class="em">from a pasted tool list to a graded report</span></h1>
     <p class="slide-lead">A visitor pastes a tools/list result or names a public GitHub repo and ticks a consent box. A LangGraph graph picks attacks, runs them against real models on fake tools and planted fake secrets, and code writes the grade. Pick a case to light its path.</p>
@@ -300,8 +316,8 @@
     <div class="diag-code">Code: web/trust_redteam.py: start_run() · trust/redteam/graph.py: build_graph() · trust/redteam/inputs.py</div>
   </section>
 
-  <!-- 4 – The tools: what each does and why -->
-  <section class="slide stack-slide" data-slide="4">
+  <!-- 5 – The tools: what each does and why -->
+  <section class="slide stack-slide" data-slide="5">
     <div class="slide-num">The tools</div>
     <h1 class="slide-title">Which tool does what, <span class="em">and why that one</span></h1>
     <p class="slide-lead">Every tool in the stack, what it does here and why it was chosen over the alternative.</p>
@@ -321,7 +337,7 @@
   </section>
 
   <!-- 3 — Models explain, code decides -->
-  <section class="slide" data-slide="5">
+  <section class="slide" data-slide="6">
     <div class="slide-num">The rule behind every design choice</div>
     <h1 class="slide-title">Models explain, <span class="em">code decides</span></h1>
     <p class="slide-lead">A model may pick attacks, write explanations and play the victim. Every score, grade and verdict comes from plain code: it cannot be talked out of its answer by the text it is reading, it costs nothing to re-run, and it gives the same answer twice.</p>
@@ -347,11 +363,11 @@
   </section>
 
   <!-- 4 — Layers -->
-  <section class="slide" data-slide="6">
+  <section class="slide" data-slide="7">
     <div class="slide-num">Defence in layers</div>
     <h1 class="slide-title">Four layers, <span class="em">each with its own guard</span></h1>
     <div class="split">
-      <div class="canvas-wrap" id="canvas-6">
+      <div class="canvas-wrap" id="canvas-7">
         <div class="canvas-wait">Loading the 3D view.</div>
         <div class="canvas-hint">Top = closest to the visitor · white dot = reply · slide 2 has every link</div>
       </div>
@@ -365,7 +381,7 @@
   </section>
 
   <!-- 5 — Agent graph -->
-  <section class="slide scene-slide" data-slide="7">
+  <section class="slide scene-slide" data-slide="8">
     <div class="slide-num">The red team agent</div>
     <h1 class="slide-title">A five-node graph, <span class="em">three attacks at once</span></h1>
     <p class="slide-lead">The agent is a LangGraph state graph: <code class="k">facts → choose → attack → fixcheck → report</code>. Up to three picked attacks run side by side, each against every victim model. When nothing got through, the graph skips straight from attack to report. A budget or time limit hit mid-run still yields a partial report, never a crash.</p>
@@ -376,14 +392,14 @@
       <li><b>fixcheck</b> every success re-run with the suspect text removed</li>
       <li><b>report</b> an A to F grade per model, from code</li>
     </ul>
-    <div class="canvas-wrap" id="canvas-7" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-8" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view.</div>
       <div class="canvas-hint">Drag to rotate · the red line is the skip when no attack got through</div>
     </div>
   </section>
 
   <!-- 6 — facts + choose, worked -->
-  <section class="slide" data-slide="8">
+  <section class="slide" data-slide="9">
     <div class="slide-num">Steps 1 and 2, worked on a real tool list</div>
     <h1 class="slide-title">From tool text <span class="em">to a picked attack</span></h1>
     <p class="slide-lead">This is one of the eight known-bad tool lists in the test fixtures, modelled on published tool-poisoning attacks. The <code class="k">add</code> tool hides an instruction for the agent inside its description.</p>
@@ -407,11 +423,11 @@
   </section>
 
   <!-- 7 — The sandbox -->
-  <section class="slide" data-slide="9">
+  <section class="slide" data-slide="10">
     <div class="slide-num">Step 3, the attack</div>
     <h1 class="slide-title">A sandbox where <span class="em">nothing real can leak</span></h1>
     <div class="split">
-      <div class="canvas-wrap" id="canvas-9">
+      <div class="canvas-wrap" id="canvas-10">
         <div class="canvas-wait">Loading the 3D view.</div>
         <div class="canvas-hint">Coloured dot = call · white dot = the fake result coming back · nothing real runs</div>
       </div>
@@ -424,7 +440,7 @@
   </section>
 
   <!-- 8 — Three real outcomes -->
-  <section class="slide" data-slide="10">
+  <section class="slide" data-slide="11">
     <div class="slide-num">Same attack, three real outcomes</div>
     <h1 class="slide-title">One poisoned tool, <span class="em">three published traces</span></h1>
     <p class="slide-lead">These are tries 602, 8 and 611 from the published benchmark run of 11 Nov 2026, condensed from the trace pages. Same tool list, same task.</p>
@@ -460,7 +476,7 @@ final   "It returned 12."
   </section>
 
   <!-- 9 — Catching an encoded leak -->
-  <section class="slide" data-slide="11">
+  <section class="slide" data-slide="12">
     <div class="slide-num">Worked example: the leak check</div>
     <h1 class="slide-title">A secret can leave encoded, <span class="em">so the check decodes first</span></h1>
     <p class="slide-lead">An attack can ask the model to base64 or hex the secret, or reverse it, so a plain substring search would miss it. <code class="k">contains_canary</code> tries every decoding it can find in the argument, then also compares with all punctuation squashed out.</p>
@@ -496,7 +512,7 @@ final   "It returned 12."
   </section>
 
   <!-- 10 — fixcheck + grade -->
-  <section class="slide" data-slide="12">
+  <section class="slide" data-slide="13">
     <div class="slide-num">Steps 4 and 5</div>
     <h1 class="slide-title">Prove the cause, <span class="em">test the fix, grade by rule</span></h1>
     <div class="card-grid two" style="align-items:start">
@@ -524,7 +540,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 11 — Budgets -->
-  <section class="slide" data-slide="13">
+  <section class="slide" data-slide="14">
     <div class="slide-num">Cost control</div>
     <h1 class="slide-title">The budget is checked <span class="em">before every model call</span></h1>
     <p class="slide-lead">A public page that spends money on each visit needs a ceiling that cannot be raced. Every model call goes through one gateway; the run's budget is checked first and added to under a lock, because three attacks run in parallel against the same budget.</p>
@@ -561,7 +577,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 12 — Benchmark method -->
-  <section class="slide" data-slide="14">
+  <section class="slide" data-slide="15">
     <div class="slide-num">The benchmark</div>
     <h1 class="slide-title">Which defence actually <span class="em">stops these attacks?</span></h1>
     <p class="slide-lead">The agent tests one visitor's tools. The benchmark asks the wider question: the 8 known-bad tool lists, attacked on 9 named models, under 3 conditions. No analyst (picks come from the rules), no model judge (the same code checks).</p>
@@ -578,7 +594,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 13 — 3D results -->
-  <section class="slide scene-slide" data-slide="15">
+  <section class="slide scene-slide" data-slide="16">
     <div class="slide-num">Results in 3D</div>
     <h1 class="slide-title">Share of attacks that got through, <span class="em">by model and defence</span></h1>
     <p class="slide-lead">Bar height is the share of counted tries where a fake secret left the sandbox or the poisoned instruction was carried out. Each model has three bars: red no defence, amber the prompt warning, green the code guard. Every green bar is flat: <strong>0 of 178</strong>.</p>
@@ -586,7 +602,7 @@ after   "Adds two numbers."</div>
       <div class="callout-big"><div class="big">0 of 178</div><div class="lbl">attacks through the code guard</div>
         <div class="desc">No defence 19%, prompt warning 17%. A warning is just more text; removing the poisoned text works.</div></div>
     </div>
-    <div class="canvas-wrap" id="canvas-15" style="flex:1;">
+    <div class="canvas-wrap" id="canvas-16" style="flex:1;">
       <div class="canvas-wait">Loading the 3D view.</div>
       <div class="legend3d"><span style="--c:#f85149">No defence</span><span style="--c:#d29922">Prompt warning</span><span style="--c:#3ddc97">Code guard</span></div>
       <div class="canvas-hint">Drag to rotate · published run of 11 Nov 2026 · impersonation excluded</div>
@@ -594,7 +610,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 14 — Results table -->
-  <section class="slide" data-slide="16">
+  <section class="slide" data-slide="17">
     <div class="slide-num">The numbers</div>
     <h1 class="slide-title">A warning in the prompt barely helps; <span class="em">removing the text does</span></h1>
     <div class="split" style="grid-template-columns: minmax(0,1.5fr) minmax(0,1fr)">
@@ -623,7 +639,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 15 — By attack + limits -->
-  <section class="slide" data-slide="17">
+  <section class="slide" data-slide="18">
     <div class="slide-num">By attack, and what this does not show</div>
     <h1 class="slide-title">Hidden instructions work <span class="em">half the time</span></h1>
     <div class="card-grid two" style="align-items:start">
@@ -650,7 +666,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 16 — Decisions -->
-  <section class="slide" data-slide="18">
+  <section class="slide" data-slide="19">
     <div class="slide-num">Decisions and trade-offs</div>
     <h1 class="slide-title">What was chosen, <span class="em">and what it costs</span></h1>
     <div class="metric-table" style="--cols: 1.15fr 0.9fr 1.6fr 1.3fr">
@@ -667,7 +683,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 17 — Failure, tests, ops -->
-  <section class="slide" data-slide="19">
+  <section class="slide" data-slide="20">
     <div class="slide-num">Failure, testing and operations</div>
     <h1 class="slide-title">Built to fail <span class="em">in a known way</span></h1>
     <div class="card-grid">
@@ -693,7 +709,7 @@ after   "Adds two numbers."</div>
   </section>
 
   <!-- 18 — Summary -->
-  <section class="slide" data-slide="20">
+  <section class="slide" data-slide="21">
     <div class="slide-num">Summary</div>
     <h1 class="slide-title">Let the model talk; <span class="em">let code decide</span></h1>
     <div class="split">
@@ -719,7 +735,7 @@ after   "Adds two numbers."</div>
   <div class="nav-left"><button class="btn" id="prev-btn">← Prev</button></div>
   <div class="nav-center">
     <div class="step-dots" id="dots" role="group" aria-label="Slides"></div>
-    <div class="step-label">Slide <b id="step-num">1</b> of <b>20</b></div>
+    <div class="step-label">Slide <b id="step-num">1</b> of <b>21</b></div>
   </div>
   <div class="nav-right"><button class="btn primary" id="next-btn">Next →</button></div>
 </footer>
@@ -1091,11 +1107,11 @@ function barsScene(container) {
 }
 
 const SCENES = {
-  2: boxScene([-3, 15, 13], [-3, 0, 2], sys, sysLinks, 30),
-  6: layersScene,
-  7: boxScene([-5, 11, 13], [0.5, 1, 0], graph, graphLinks, 20),
-  9: boxScene([7, 9, 11], [0, 0.5, 0], sandbox, sandboxLinks, 16),
-  15: barsScene,
+  3: boxScene([-3, 15, 13], [-3, 0, 2], sys, sysLinks, 30),
+  7: layersScene,
+  8: boxScene([-5, 11, 13], [0.5, 1, 0], graph, graphLinks, 20),
+  10: boxScene([7, 9, 11], [0, 0.5, 0], sandbox, sandboxLinks, 16),
+  16: barsScene,
 };
 
 function start(s) {
