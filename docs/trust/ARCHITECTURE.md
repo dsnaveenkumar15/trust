@@ -16,8 +16,8 @@ Last reviewed: 2026-12-24.
 | Bring-your-own-key review (AI audit) | `/check?mode=audit` | The visitor's browser calls the model provider with the visitor's own key; the key never reaches the server |
 | Methodology | `/methodology` | Every rule, its severity and what it looks for |
 | Audit directory | `/` | Published audits of MCP servers. Production publishes no third-party grades (`TRUST_THIRD_PARTY` unset), so the home shows the checker beside a live-rules example |
-| Samples ("Try a sample") | every form on `/` and `/check` | Ready tool lists in `trust/samples/`; one click fills the form and says what to expect, and never starts a run. A test checks each stated finding against the real rules. Built, not deployed yet |
-| MCP tool `check_tools` | `/mcp` | The rules check for other AI tools (section 4a). Built, not deployed yet |
+| Samples ("Try a sample") | every form on `/` and `/check` | Ready tool lists in `trust/samples/`; one click fills the form and says what to expect, and never starts a run. A test checks each stated finding against the real rules. Live since 2026-12-24 |
+| MCP tool `check_tools` | `/mcp` | The rules check for other AI tools (section 4a). Live since 2026-12-24 |
 | Red Team agent | `/check?mode=redteam` (`/redteam` redirects there) | Attacks a pasted tool list or a public GitHub repository with real models and reports what got through (section 4) |
 
 The rule that runs through all of it: **models explain, code decides.** Scores, grades and verdicts come from code;
@@ -135,7 +135,7 @@ sequenceDiagram
 
 ## 4a. The MCP server (`trust/mcp_server.py`)
 
-Built, not deployed yet. `build_server()` returns an official MCP SDK server with one read-only tool, `check_tools(tools)`:
+`build_server()` returns an official MCP SDK server with one read-only tool, `check_tools(tools)`:
 at most 200 tools and 200,000 characters in, `{tools_checked, findings: [{tool, rule, severity, quote}]}` out. It uses the
 same parser and rules as the page (`trust/manifest.py`), calls no model, fetches nothing and stores nothing.
 

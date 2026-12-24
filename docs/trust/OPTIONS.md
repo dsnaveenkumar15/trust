@@ -45,8 +45,8 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
   names and descriptions, not `inputSchema`.
 - **In plain words:** a small local model then writes up to three sentences about the findings (`explain()` in
   `web/trust_check.py`). The findings show at once; the sentences follow when they are ready, and are left out if the
-  model is slow or busy, so do not promise them. (Findings first: built 2026-12-24, not deployed yet. On the live site
-  of that day the first check waited 30 seconds for the model.)
+  model is slow or busy, so do not promise them. (Findings first: built and deployed 2026-12-24. Before that, the
+  first check of a tool list waited about 30 seconds for the model.)
 
 ### AI audit, your key
 
