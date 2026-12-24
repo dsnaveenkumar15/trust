@@ -6,7 +6,7 @@ How Trust (`trust.naveenlabs.tech`) is built, secured and run. This document cov
 when: [`HISTORY.md`](HISTORY.md). A visual walkthrough for presenting: [`explainer.html`](explainer.html) (open it in a
 browser; the 3D views need an internet connection for three.js).
 
-Last reviewed: 2026-10-09.
+Last reviewed: 2026-12-24.
 
 ## 1. What Trust does
 
@@ -16,6 +16,8 @@ Last reviewed: 2026-10-09.
 | Bring-your-own-key review (AI audit) | `/check?mode=audit` | The visitor's browser calls the model provider with the visitor's own key; the key never reaches the server |
 | Methodology | `/methodology` | Every rule, its severity and what it looks for |
 | Audit directory | `/` | Published audits of MCP servers. Production publishes no third-party grades (`TRUST_THIRD_PARTY` unset), so the home shows the checker beside a live-rules example |
+| Samples ("Try a sample") | every form on `/` and `/check` | Ready tool lists in `trust/samples/`; one click fills the form and says what to expect, and never starts a run. A test checks each stated finding against the real rules. Built, not deployed yet |
+| MCP tool `check_tools` | `/mcp` | The rules check for other AI tools (section 4a). Built, not deployed yet |
 | Red Team agent | `/check?mode=redteam` (`/redteam` redirects there) | Attacks a pasted tool list or a public GitHub repository with real models and reports what got through (section 4) |
 
 The rule that runs through all of it: **models explain, code decides.** Scores, grades and verdicts come from code;
@@ -125,6 +127,22 @@ sequenceDiagram
   re-run only fills missing cells and a changed check starts a fresh set. One hard cap per run (`REDTEAM_BENCH_USD`,
   default $0.50); the run refuses to start when it would leave the OpenRouter key under $0.20. The page shows only what
   `python -m trust.redteam.bench publish` stored in `redteam_bench_published`.
+
+- **Finished example:** the newest finished run with `showcase=1` is linked from the Red team page ("See a finished
+  example") and is never deleted. With none, the link is hidden. Procedure 4 marks a run.
+- **Threads:** each attack thread runs in its own copy of the caller's context, so traces can follow a run into the
+  threads.
+
+## 4a. The MCP server (`trust/mcp_server.py`)
+
+Built, not deployed yet. `build_server()` returns an official MCP SDK server with one read-only tool, `check_tools(tools)`:
+at most 200 tools and 200,000 characters in, `{tools_checked, findings: [{tool, rule, severity, quote}]}` out. It uses the
+same parser and rules as the page (`trust/manifest.py`), calls no model, fetches nothing and stores nothing.
+
+The input is hostile by nature, and a model may read the answer. So `inputSchema` is dropped before the rules run (they do
+not read it), quotes are at most 200 characters with invisible characters written out as `[U+200B]`, and error messages
+never repeat the input. A test runs the rules on the server's own tool list. The web layer serves it at `/mcp` when
+`MCP_ENABLED=1`; the Rules check page shows the address under the same switch.
 
 ## 5. Owner controls
 
@@ -263,6 +281,22 @@ CAUTION: If the owner's control console has an override that sets `redteam.enabl
 effect. The switch in `/admin` always works.
 
 To stop all paid work in Trust (agent and batch), set "stop all" in the control console.
+
+### Procedure 4: Show a finished Red Team run as the example
+
+CAUTION: The example is public, and it is not deleted after 7 days. Use only a run of a sample.
+
+1. Start a run with a sample. Wait until the report shows.
+2. Copy the run id: the last part of the address, after `/redteam/r/`.
+3. Mark the run. Replace `RUN_ID` with the run id:
+
+   ```bash
+   docker exec trust-web-1 python -c "import os, sqlite3, sys; c = sqlite3.connect(os.environ.get('DB_PATH', 'data/planets.db')); print(c.execute('UPDATE redteam_runs SET showcase=1 WHERE id=?', sys.argv[1:]).rowcount); c.commit()" RUN_ID
+   ```
+
+   The command must show `1`.
+
+4. Open `https://trust.naveenlabs.tech/check?mode=redteam`. Make sure that it shows "See a finished example".
 
 ### Settings
 

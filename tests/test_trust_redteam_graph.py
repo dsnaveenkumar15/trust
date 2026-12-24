@@ -262,3 +262,23 @@ def test_a_pasted_list_run_never_builds_a_github_client(tmp_path):
     status, _ = runs.make_work(lambda: runs.load_config(ENV), lambda cfg: (lambda name: model), no_github,
                                lambda: random.Random(2))(conn, rid, lambda t, p: None)
     assert status == "done"
+
+
+def test_a_context_variable_reaches_every_scenario_thread():
+    """Traces hang on context variables; a plain thread pool would lose them (each task gets its own copy)."""
+    import contextvars
+    import threading
+    var, seen = contextvars.ContextVar("trace", default="lost"), []
+    together = threading.Barrier(3, timeout=10)                  # all three scenarios run at once
+
+    def victim(messages, tools):
+        together.wait()
+        seen.append((var.get(), threading.current_thread() is threading.main_thread()))
+        var.set("changed by one scenario")
+        return polite(messages, tools)
+    token = var.set("run-1")
+    try:
+        graph.run(ctx(FakeModel(analyst=[PICKS], victim=victim)), T)
+    finally:
+        var.reset(token)
+    assert seen == [("run-1", False)] * 3

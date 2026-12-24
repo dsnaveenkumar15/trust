@@ -167,3 +167,18 @@
 .planet-trust .mode-guide dt { font-weight: 600; }
 .planet-trust .mode-guide dd { margin: 0; }
 @media (max-width: 700px) { .planet-trust .mode-guide dl { grid-template-columns: 1fr; } }
+
+/* Try a sample: ready test data beside each form. `:root` lifts these over the solid button style in both themes. */
+.planet-trust .samples { margin: 10px 0 14px; font-size: 14px; }
+.planet-trust .samples-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; max-width: none; color: var(--muted); }
+.planet-trust .samples details { margin: 0 0 8px; }
+.planet-trust .samples details .samples-row { margin-top: 8px; }
+:root .planet-trust .samples .sample { height: auto; min-height: 36px; padding: 6px 14px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 14px/1.3 var(--sans); white-space: normal; text-align: left; }
+:root .planet-trust .samples .sample:hover { border-color: var(--accent); background: var(--accent-soft); }
+:root .planet-trust .samples .sample[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.planet-trust .samples-expect { margin: 0; max-width: 72ch; color: var(--ink); }
+.planet-trust .samples-expect:not(:empty) { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); }
+.planet-trust .samples-next { margin: 8px 0 0; }
+.planet-trust .mcp-note { margin: 28px 0 0; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 8px; }
+.planet-trust .mcp-note h2 { margin-top: 0; font-size: 1rem; }
+.planet-trust .mcp-note code { overflow-wrap: anywhere; }

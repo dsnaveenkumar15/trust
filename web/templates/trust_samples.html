@@ -1,0 +1,12 @@
+{# Ready test data for the form this sits in; trust-samples.js fills the form. Needs `samples` (trust.samples.for_mode). #}
+{% macro sample_button(s) %}<button type="button" class="sample" aria-pressed="false" data-key="{{ s.key }}" data-kind="{{ s.kind }}" data-text="{{ s.text }}" data-expect="{{ s.expect }}">{{ s.label }}</button>{% endmacro %}
+<div class="samples" role="group" aria-label="Try a sample">
+  <p class="samples-row"><span>Try a sample:</span> {% for s in samples.main %}{{ sample_button(s) }} {% endfor %}</p>
+  {% if samples.repo %}<p class="samples-row"><span>Or a public repo:</span> {% for s in samples.repo %}{{ sample_button(s) }} {% endfor %}</p>{% endif %}
+  <details>
+    <summary>One attack at a time</summary>
+    <p class="samples-row">{% for s in samples.single %}{{ sample_button(s) }} {% endfor %}</p>
+  </details>
+  <p class="samples-expect" role="status"></p>
+  {% if not samples.repo %}<p class="samples-next" hidden><a href="/check?mode=redteam">Take this sample to the red team</a></p>{% endif %}
+</div>

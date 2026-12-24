@@ -61,7 +61,7 @@ def make_gateway(cfg, models: list[str], cap: float, factory=None) -> Gateway:
     # The tools and secrets are fake by construction, so free tiers that keep prompts are allowed here only.
     make = factory or chat_factory(replace(cfg, public_models=list(models)))
     budget = Budget(cap, 10**9, 10**6, time.monotonic() + 6 * 3600)
-    return Gateway({m: [m] for m in models}, make, dict(cfg.prices), budget, on_usage, lambda: None)
+    return Gateway({m: [m] for m in models}, make, dict(cfg.prices), budget, on_usage, lambda: None, breaker=None)
 
 
 def one_try(gateway, model: str, attack: str, target, cand, condition: str, rng) -> dict:

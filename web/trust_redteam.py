@@ -57,6 +57,16 @@ def redteam_available(request: Request) -> bool:
         conn.close()
 
 
+def finished_example(request: Request) -> str | None:
+    """The newest finished run that the owner marked as a showcase (those are kept, and shown to everyone)."""
+    conn = connect(request.app.state.settings.db_path)
+    try:
+        STORE.ensure_schema(conn)
+        return next((s["id"] for s in STORE.showcases(conn)), None)
+    finally:
+        conn.close()
+
+
 @router.get("/redteam")
 def redteam_page():
     """The red team now lives on the Test a server page; the old address keeps working."""

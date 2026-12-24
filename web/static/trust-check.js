@@ -35,13 +35,17 @@
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     out.replaceChildren(el("p", "Checking…", "muted"));
-    let response, data;
-    try {
-      response = await fetch("/api/check", {
+    const manifest = form.manifest.value;
+    const ask = function (explain) {
+      return fetch("/api/check", {
         method: "POST",
         headers: {"content-type": "application/json"},
-        body: JSON.stringify({manifest: form.manifest.value}),
+        body: JSON.stringify({manifest: manifest, explain: explain}),
       });
+    };
+    let response, data;
+    try {
+      response = await ask(false);
       data = await response.json().catch(function () { return {}; });
     } catch (err) {
       out.replaceChildren(el("p", "The check could not be reached. Check your connection and try again."));
@@ -54,6 +58,12 @@
     const list = el("div");
     renderFindings(list, data.findings);
     out.replaceChildren(el("p", data.tools + " tool(s) checked, " + data.findings.length + " finding(s)."), list);
-    if (data.explanation) out.append(el("p", "In plain words: " + data.explanation, "muted"));
+    if (!data.findings.length) return;
+    // The rules answer at once; the small local model that words them can take half a minute, so it comes after.
+    const note = el("p", "A small local model is writing this in plain words…", "muted");
+    out.append(note);
+    const words = await ask(true).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    if (words.explanation) note.textContent = "In plain words: " + words.explanation;
+    else note.remove();
   });
 })();

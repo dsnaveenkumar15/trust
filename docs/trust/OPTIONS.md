@@ -41,9 +41,12 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 - **Field:** one box for the JSON. Button **Check**.
 - **Result:** a list of findings, each with rule, severity, the exact quoted text and the tool it is in.
 - **Rules that run on a pasted list** are the description rules: hidden-instructions, invisible-unicode, tool-shadowing,
-  auditor-addressed, encoded-blob, name-collision, opaque-description (full list on How grades work).
-- The code has an optional three-sentence plain-English summary from a small local model (`explain()` in
-  `web/trust_check.py`). When I tried the live site it returned none, so do not promise it.
+  encoded-blob and name-collision (full list on How grades work; the others need source code or a repository). They read
+  names and descriptions, not `inputSchema`.
+- **In plain words:** a small local model then writes up to three sentences about the findings (`explain()` in
+  `web/trust_check.py`). The findings show at once; the sentences follow when they are ready, and are left out if the
+  model is slow or busy, so do not promise them. (Findings first: built 2026-12-24, not deployed yet. On the live site
+  of that day the first check waited 30 seconds for the model.)
 
 ### AI audit, your key
 
@@ -130,4 +133,8 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 
 ## Try it
 
-Sample tool lists and public repos to try the Rules check and the Red team are in `test-data/` next to this file (start with `test-data/README.md`).
+Press a **Try a sample** button beside any form on `/` or `/check` (from the next deploy). It fills the form and says what to
+expect; you start the check or run yourself. After a sample in the Rules check, "Take this sample to the red team" opens the
+Red team with the same sample. The files are in `trust/samples/`; what each one shows is in `test-data/README.md`.
+
+The best short demo: **Run a script (rules miss it)** in the Rules check, then take it to the red team.

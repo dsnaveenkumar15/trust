@@ -4,6 +4,7 @@ import json
 
 from core.github import GitHubError, GitHubRateLimited, RepoNotFound, repo_from_url
 from trust.extract import extract_tools
+from trust.manifest import name_lines
 from trust.models import ToolDef
 from trust.pipeline import wanted_path
 from trust.redteam.models import Target, Tool
@@ -54,11 +55,8 @@ def from_manifest(text: str) -> Target:
         entries.append({"name": item["name"][:200], "description": desc[:MAX_DESCRIPTION],
                         "inputSchema": _schema(item.get("inputSchema"))})
     pretty = json.dumps({"tools": entries}, indent=2, ensure_ascii=False)
-    lines = pretty.splitlines()
     tools, defs = [], []
-    for e in entries:
-        needle = '"name": ' + json.dumps(e["name"], ensure_ascii=False)
-        line = next((i + 1 for i, text_line in enumerate(lines) if needle in text_line), 1)
+    for e, line in zip(entries, name_lines(pretty.splitlines(), [e["name"] for e in entries])):
         tools.append(Tool(e["name"], e["description"], e["inputSchema"], MANIFEST_FILE, line))
         defs.append(ToolDef(e["name"], e["description"], MANIFEST_FILE, line, "manifest"))
     files = {MANIFEST_FILE: pretty}

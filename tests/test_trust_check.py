@@ -67,8 +67,14 @@ def test_explanation_failures_still_return_findings(app):
     assert busy["findings"] and busy["explanation"] is None
 
 
+def test_the_findings_come_without_waiting_for_the_model(app):
+    app.state.check_backend = FakeBackend([])                # any model call would fail the request
+    data = post(app, {"manifest": json.dumps(POISONED), "explain": False}).json()
+    assert data["findings"] and data["explanation"] is None and app.state.check_backend.calls == []
+
+
 def test_rate_limited_per_ip(app):
-    codes = [post(app, {"manifest": "[]"}).status_code for _ in range(8)]
+    codes = [post(app, {"manifest": "[]"}).status_code for _ in range(12)]
     assert codes[0] == 200 and codes[-1] == 429
 
 
@@ -89,3 +95,18 @@ def test_oversized_api_bodies_are_rejected_before_reading(app):
     assert big.status_code == 413
     chunked = client.post("/api/check", content=iter([b"{}"]), headers={"content-type": "application/json"})
     assert chunked.status_code == 411
+
+
+def test_a_hostile_list_does_not_multiply_the_work():
+    """A huge nested schema before many tools took 16 s when every tool searched the text from the top."""
+    import time
+
+    from trust.manifest import manifest_findings, parse_manifest
+    n = 200
+    text = ('[{"name":"x","inputSchema":{"a":' + "[" * n + ",".join("1" * 90_000) + "]" * n + "}}," +
+            ",".join(f'{{"name":"t{i}"}}' for i in range(199)) + "]")
+    start = time.monotonic()
+    defs, _, files = manifest_findings(parse_manifest(text))
+    assert time.monotonic() - start < 8
+    lines = files["manifest.json"].splitlines()
+    assert all(json.dumps(d.name) in lines[d.line - 1] for d in defs)

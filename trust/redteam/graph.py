@@ -1,6 +1,7 @@
 """The red team pipeline (LangGraph): static facts, analyst, simulation of each pick on every victim (up to 3 picks side
 by side), a fix check for each success, report. A limit reached mid-run leaves a partial report; a victim error skips one
 scenario on one victim only."""
+import contextvars
 import hashlib
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +10,7 @@ from typing import Callable, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from core.agent import tracing
 from core.agent.gateway import BudgetExceeded
 from trust.redteam import analyst, canaries, checks, grade, render, scenarios, victims
 from trust.redteam import reach as reach_mod
@@ -45,7 +47,8 @@ class Context:
 def _node(ctx, name, fn):
     def wrapped(state):
         ctx.emit("node", {"name": name, "status": "start"})
-        out = fn(state)
+        with tracing.node(name):
+            out = fn(state)
         ctx.emit("node", {"name": name, "status": "end"})
         return out
     return wrapped
@@ -99,8 +102,10 @@ def build_graph(ctx: Context):
                     "risk": pick.risk, "source": pick.source, "verdict": worst["verdict"], "hits": worst["hits"],
                     "reason": worst["reason"] if worst["verdict"] == "not_run" else "", "spec": spec, "trace": worst["trace"],
                     "victims": runs_, "fix": None, "fix_verdict": None, "fix_trace": None}
+        picks = list(enumerate(state["picks"]))
+        copies = [contextvars.copy_context() for _ in picks]      # one each: a context cannot be entered twice at once
         with ThreadPoolExecutor(max_workers=max(1, ctx.parallel)) as pool:
-            return {"scenarios": list(pool.map(one, enumerate(state["picks"])))}
+            return {"scenarios": list(pool.map(lambda copy, pick: copy.run(one, pick), copies, picks))}
 
     def fixcheck(state):
         picks = {(p.scenario, p.tool): p for p in state["picks"]}

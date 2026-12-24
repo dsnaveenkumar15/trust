@@ -27,6 +27,7 @@ detail.
 | 2026-11-12 | Engineering explainer deck (`docs/trust/explainer.html`): 18 slides with 3D diagrams of the system, layers, agent graph and sandbox, three real benchmark traces, and the published results; every number checked against the code |
 | 2026-12-16 | Check a server and Red Team merged into one page, Test a server (`/check`), with a switch: Rules check, AI audit (your key), Red team (`?mode=audit`, `?mode=redteam`); `/redteam` redirects. Each mode explained on the page. Deck gained a flowchart, tech-stack and how-to-use slide; red-team test data added in `docs/trust/test-data`. |
 | 2026-12-16 | Explainer deck: a "Try it" slide (slide 3) with the clean and poisoned tool lists, what the rules catch and miss, and the red team on a list and on a repo; deck is now 22 slides. |
+| 2026-12-24 | **Not deployed yet.** MCP server with one read-only tool, `check_tools` (`trust/mcp_server.py`); parser shared by the page and the tool (`trust/manifest.py`), and a hostile list that took 16 s to check now takes 0.3 s. "Try a sample" buttons on every form, with the sample files moved to `trust/samples/`; a sample moves from the Rules check to the Red team in one click; a link to a finished red team example when one is marked. Red team threads keep the caller's context, for traces later. The check page shows its findings at once and adds the plain-English sentences when the local model is done; before, the first check on the live site waited 30 seconds for them. |
 
 ## Open items
 

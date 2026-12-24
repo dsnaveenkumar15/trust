@@ -1,6 +1,14 @@
 <p>Paste the JSON your MCP server returns for <span class="mono">tools/list</span>. The description rules run instantly; nothing is stored.</p>
 <form id="check-form">
   <textarea name="manifest" aria-label="Tool manifest JSON" placeholder='{"tools": [{"name": "add", "description": "Adds two numbers."}]}' required></textarea>
+  {% include "trust_samples.html" %}
   <p><button type="submit">Check</button></p>
 </form>
 <div id="check-result" aria-live="polite"></div>
+{% if mcp_url %}
+<section class="mcp-note" aria-labelledby="mcp-title">
+  <h2 id="mcp-title">Use Trust from your own AI tool (MCP)</h2>
+  <p>Add this address as a remote MCP server (streamable HTTP): <code>{{ mcp_url }}</code></p>
+  <p>It has one tool, <code>check_tools</code>. Give it a tool list and it returns the findings of this rules check. Free, no login, nothing stored.</p>
+</section>
+{% endif %}

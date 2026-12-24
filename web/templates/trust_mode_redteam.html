@@ -1,5 +1,5 @@
 <p>Give it an MCP server's tools. An agent attacks them in a sandbox with known attack patterns and shows what got through, with proof and a tested fix. Nothing you submit is run; results are private and deleted after 7 days.</p>
-<p><a href="/benchmark">See the benchmark</a>: how often these attacks get through to real models, and which defence works.</p>
+<p><a href="/benchmark">See the benchmark</a>: how often these attacks get through to real models, and which defence works.{% if finished %} <a href="/redteam/r/{{ finished }}">See a finished example</a>: a full report from an earlier run.{% endif %}</p>
 <div class="rt-layout">
 {% if available %}
 <form id="rt-form" class="rt-form">
@@ -8,6 +8,7 @@
     <label><input type="radio" name="kind" value="repo"> Public GitHub repo</label>
   </fieldset>
   <textarea id="rt-text" aria-label="Tool list JSON or repository URL" placeholder='{"tools": [{"name": "notes", "description": "..."}]}' required></textarea>
+  {% include "trust_samples.html" %}
   <label class="rt-consent"><input type="checkbox" id="rt-consent"> These are my tools or public ones, and the text is not confidential.</label>
   <p><button type="submit">Start the red team</button></p>
   <p id="rt-error" class="rt-error" role="alert" hidden></p>

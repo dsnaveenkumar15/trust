@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse
 
 from core.publish import load_current
 from trust.publishing import methodology
+from trust.samples import for_mode
 
 GRADES = ("A", "B", "C", "D", "F")
 GRADE_ORDER = {g: i for i, g in enumerate(GRADES)}
@@ -93,7 +94,7 @@ def directory(request: Request):
     elif grade == "unscored":
         servers = [s for s in servers if not s.get("grade")]
     servers = sorted(servers, key=lambda s: (GRADE_ORDER.get(s.get("grade"), 9), -(s.get("stars") or 0), s["repo"]))
-    return render(request, "trust_directory.html", sample=sample_check(), servers=servers, total=data.get("count", 0), q=q, grade=grade,
+    return render(request, "trust_directory.html", sample=sample_check(), samples=for_mode("rules"), servers=servers, total=data.get("count", 0), q=q, grade=grade,
                   grades=GRADES)
 
 
