@@ -1,4 +1,5 @@
 import dataclasses
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -98,17 +99,17 @@ def test_the_report_carries_recent_runs_and_jobs_but_never_visitor_input_or_run_
     from core import jobs
     from core.db import connect
     from trust.redteam import runs as rt
-    conn = connect(app.state.settings.db_path)
+    conn, now = connect(app.state.settings.db_path), float(int(time.time()) - 200)
     rt.STORE.ensure_schema(conn)
-    rid = rt.STORE.create_run(conn, {"tools": "SECRET-VISITOR-INPUT"}, "paste", "IPHASH-VALUE", 1_790_000_000.0)
-    rt.STORE.finish(conn, rid, "done", {"grade": "A"}, None, 1_790_000_041.0)
-    jobs.enqueue(conn, "trust", "trust.publish", "window-1", {"repo": "SECRET-JOB-PAYLOAD"}, now=1_790_000_100.0)
+    rid = rt.STORE.create_run(conn, {"tools": "SECRET-VISITOR-INPUT"}, "paste", "IPHASH-VALUE", now)
+    rt.STORE.finish(conn, rid, "done", {"grade": "A"}, None, now + 41.0)
+    jobs.enqueue(conn, "trust", "trust.publish", "window-1", {"repo": "SECRET-JOB-PAYLOAD"}, now=now + 100)
     r = call(app)
     body = r.json()
     runs = next(a for a in body["agents"] if a["prefix"] == "redteam")["runs"]
-    assert runs[0] == {"at": 1_790_000_000.0, "mode": "paste", "status": "done", "seconds": 41.0, "usd": 0.0, "tokens": 0, "showcase": False}
+    assert runs[0] == {"at": now, "mode": "paste", "status": "done", "seconds": 41.0, "usd": 0.0, "tokens": 0, "showcase": False}
     job = next(j for j in body["jobs"] if j["type"] == "trust.publish")
-    assert job["state"] == "queued" and job["attempts"] == 0 and job["at"] == 1_790_000_100.0 and job["error"] is None
+    assert job["state"] == "queued" and job["attempts"] == 0 and job["at"] == now + 100 and job["error"] is None
     for leak in ("SECRET-VISITOR-INPUT", "IPHASH-VALUE", "SECRET-JOB-PAYLOAD", rid):
         assert leak not in r.text, leak
 
