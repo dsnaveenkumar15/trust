@@ -51,7 +51,7 @@ def redteam_available(request: Request) -> bool:
     conn = connect(request.app.state.settings.db_path)
     try:
         STORE.ensure_schema(conn)
-        cfg = request.app.state.redteam_config
+        cfg = STORE.effective_config(conn, request.app.state.redteam_config)     # with the limits set in the console
         return cfg.enabled and STORE.is_enabled(conn) and STORE.day_spend(conn, time.time()) < cfg.daily_usd
     finally:
         conn.close()
@@ -132,7 +132,7 @@ def run_page(run_id: str, request: Request, conn=Depends(_db)):
     log = STORE.events(conn, run_id)
     message = next((e["payload"].get("text") for e in reversed(log) if e["type"] == "error"), "This run stopped.")
     resp = page(request, "trust_redteam_run.html", run=run, steps=STEPS, message=message,
-                run_cap=request.app.state.redteam_config.run_usd,
+                run_cap=STORE.effective_config(conn, request.app.state.redteam_config).run_usd,
                 view=render.view(run["result"]) if run["status"] == "done" else None)
     resp.headers.update(PRIVATE)
     return resp

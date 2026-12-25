@@ -18,7 +18,7 @@ PLANETS = {
         "lede": "Set the version you use. Radar compares it with the latest one. On the radar, closer to the centre means "
                 "more can break.",
         "action": ("Check my code", "/upgrade"),
-        "theme": {"default": "light", "css": "/static/themes/radar/theme.css?v=14", "mark": "/static/themes/radar/mark.svg",
+        "theme": {"default": "light", "css": "/static/themes/radar/theme.css?v=15", "mark": "/static/themes/radar/mark.svg?v=2",
                   "preload": ["/static/fonts/instrument-sans-latin.woff2"]},
         "steps": [("Give Radar your versions", "A dependency file, a GitHub repo, or pick them by hand."),
                   ("Versions are compared", "Your versions are matched against every release Radar has compared."),
@@ -30,7 +30,7 @@ PLANETS = {
         "lede": "Reference architectures for AI agents. Each one passes a linter, comes with a monthly cost "
                 "estimate and is updated when the tools it relies on change.",
         "action": ("Find one for my case", "/finder"), "second": ("Design one for me", "/architect"),
-        "theme": {"default": "light", "css": "/static/themes/blueprints/theme.css?v=11", "mark": "/static/themes/blueprints/mark.svg",
+        "theme": {"default": "light", "css": "/static/themes/blueprints/theme.css?v=12", "mark": "/static/themes/blueprints/mark.svg",
                   "preload": ["/static/themes/blueprints/fonts/manrope-latin.woff2"]},
         "steps": [("Describe your case", "Answer a few questions about the task, its risk and its volume."),
                   ("Get matching blueprints", "Each shows its topology, required controls, failure modes and cost "

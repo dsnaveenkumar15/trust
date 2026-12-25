@@ -132,3 +132,17 @@ def test_the_report_says_each_attack_is_one_try_per_model_and_results_can_vary(a
     rid = start(c).json()["id"]
     wait(app, rid)
     assert "once per model" in c.get(f"/redteam/r/{rid}").text
+
+
+def test_a_higher_daily_limit_from_the_console_opens_the_check_again(app):
+    from core.control import store as console
+    from core.db import connect
+    c = connect(app.state.settings.db_path)
+    runs.STORE.ensure_schema(c)
+    rid = runs.STORE.create_run(c, {}, "new", "x", time.time())
+    runs.STORE.add_usage(c, rid, app.state.redteam_config.daily_usd + 0.01, 1000)
+    page = lambda: TestClient(app, base_url="http://trust.localhost").get("/check?mode=redteam").text  # noqa: E731
+    assert "not taking new runs" in page()
+    console.ensure(c)
+    console.set(c, "redteam.daily_usd", 5, "demo day", time.time(), {"redteam"})
+    assert "not taking new runs" not in page()
