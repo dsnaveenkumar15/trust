@@ -60,11 +60,11 @@ def test_the_rules_find_what_the_line_says(key):
 
 
 def test_every_list_is_covered_and_poisoned_and_clean_come_first():
-    assert set(LISTS) == set(EXPECTED) and [s["key"] for s in for_mode("rules")["main"]] == ["poisoned", "clean"]
+    assert set(LISTS) == set(EXPECTED) and [s["key"] for s in for_mode("rules")["main"]][:2] == ["poisoned", "clean"]
     assert {p.stem for p in (ROOT / "trust" / "samples").glob("*.json")} == set(LISTS)
 
 
-@pytest.mark.parametrize("key", [s.key for s in SAMPLES if s.group == "single"])
+@pytest.mark.parametrize("key", [s.key for s in LISTS.values() if s.key not in ("poisoned", "clean")])
 def test_the_red_team_has_the_attack_that_the_sample_is_about(key):
     target = from_manifest(LISTS[key].text)
     assert key in {c.scenario for c in analyst.candidates(target, reach.reach_map(target))}
@@ -178,3 +178,9 @@ def test_a_link_with_a_sample_fills_the_form_on_load_and_an_unknown_one_does_not
     out = run_js("?mode=redteam&sample=dangerous-escalation")
     assert out["text"] == "dangerous-escalation text" and out["open"] and out["submitted"] == 0
     assert run_js("?sample=nope")["text"] == ""
+
+
+def test_a_sample_with_findings_shows_them_and_new_text_takes_them_away():
+    seen = "const seen = []; globalThis.trustShowResult = r => seen.push(r && r.tools); lists[0].dataset.result = '{\"tools\": 4}';"
+    out = run_js(steps=seen + " lists[0].on.click(); text.on.input(); expect.textContent = JSON.stringify(seen);")
+    assert json.loads(out["expect"]) == [4, None] and out["submitted"] == 0

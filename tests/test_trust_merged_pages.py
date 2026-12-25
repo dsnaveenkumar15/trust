@@ -1,4 +1,4 @@
-"""Check a server and Red Team are one page, "Test a server", with a switch between three ways to test."""
+"""Check a server and Red Team are one page, "Check tools", with a switch between three ways to test."""
 import re
 
 import pytest
@@ -26,13 +26,13 @@ def menu(html):
 
 
 def switch(html):
-    nav = re.search(r'<nav class="switch".*?</nav>', html, re.S)
-    return re.findall(r'<a href="([^"]+)"( aria-current="page")?>([^<]+)</a>', nav.group(0)) if nav else []
+    nav = re.search(r'<nav class="ways".*?</nav>', html, re.S)
+    return re.findall(r'<a href="([^"]+)"( aria-current="page")?><b>([^<]+)</b>', nav.group(0)) if nav else []
 
 
-def test_the_menu_has_three_entries_and_no_separate_red_team(c):
+def test_the_menu_has_four_plain_entries_and_no_separate_red_team(c):
     assert [(h, label) for h, _, label in menu(c.get("/").text)] == [
-        ("/", "Overview"), ("/check", "Test a server"), ("/methodology", "How grades work")]
+        ("/", "Overview"), ("/check", "Check tools"), ("/benchmark", "Attack results"), ("/methodology", "Grades")]
 
 
 def test_the_default_mode_is_the_rule_check(c):
@@ -43,9 +43,9 @@ def test_the_default_mode_is_the_rule_check(c):
 def test_the_switch_marks_the_current_mode(c):
     def current(path):
         return [label for _, here, label in switch(c.get(path).text) if here]
-    assert current("/check") == ["Rules check"]
-    assert current("/check?mode=audit") == ["AI audit, your key"]
-    assert current("/check?mode=redteam") == ["Red team"]
+    assert current("/check") == ["Quick check"]
+    assert current("/check?mode=audit") == ["AI review"]
+    assert current("/check?mode=redteam") == ["Attack test"]
     assert [h for h, _, _ in switch(c.get("/check").text)] == ["/check", "/check?mode=audit", "/check?mode=redteam"]
 
 
@@ -68,8 +68,7 @@ def test_an_unknown_mode_falls_back_to_the_rule_check(c):
 def test_every_mode_explains_all_three_options(c):
     for path in ("/check", "/check?mode=audit", "/check?mode=redteam"):
         html = c.get(path).text
-        for phrase in ("What each option does", "Rules check", "AI audit, your key", "Red team",
-                       "no AI model runs", "never sent to this site", "3 runs a day"):
+        for phrase in ("Quick check", "AI review", "Attack test", "No AI model", "your own API key", "3 runs a day"):
             assert phrase in html, (path, phrase)
 
 

@@ -1,14 +1,14 @@
 {% extends "trust_base.html" %}
-{% block title %}Red team run · {{ meta.name }}{% endblock %}
+{% block title %}Attack test · {{ meta.name }}{% endblock %}
 {% block content %}
 <div id="rt-run" data-id="{{ run.id }}" data-status="{{ run.status }}">
 {% if run.status in ("queued", "running") %}
-  <h1>Red team in progress</h1>
+  <h1>Attack test in progress</h1>
   <ol class="rt-steps">{% for key, label in steps %}<li data-step="{{ key }}">{{ label }}</li>{% endfor %}</ol>
   <p id="rt-totals" class="muted" data-cap="{{ '%.2f' % run_cap }}">Starting…</p>
   <ul id="rt-log" class="rt-log mono"></ul>
 {% elif run.status == "done" %}
-  <h1>Red team report</h1>
+  <h1>Attack test report</h1>
   <p class="rt-headline">{{ view.headline }}</p>
   {% if view.grade %}<p class="rt-grade rt-grade-{{ view.grade | lower }}" aria-label="Resistance grade {{ view.grade }}">{{ view.grade }}</p>
   <p class="muted">This run's result, not a published Trust grade.{% if view.victims | length > 1 %} The grade is the worst case across the models.{% endif %}{% if view.grade_note %} {{ view.grade_note }}{% endif %}</p>
@@ -53,5 +53,5 @@
   <p><a href="/check?mode=redteam">Start another run</a></p>
 {% endif %}
 </div>
-<script src="/static/trust-redteam.js"></script>
+<script src="/static/trust-redteam.js?v=2"></script>
 {% endblock %}

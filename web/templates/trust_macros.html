@@ -1,0 +1,5 @@
+{# Shared by the overview and the attack results page: one box per defence, with the share of tries that got through. #}
+{% macro proof(headline, current="", links=False) %}
+{% for h in headline %}<{{ "a" if links else "div" }} class="c-{{ h.key }}"{% if links %} href="/benchmark?c={{ h.key }}"{% if h.key == current %} aria-current="page"{% endif %}{% endif %}><span class="k">{{ h.label }}</span><b>{{ h.pct }}%</b><span class="s">{{ h.got }} of {{ h.counted }} tries got through</span>{{ meter(h.pct) }}<span class="s">{{ h.note }}</span></{{ "a" if links else "div" }}>
+{% endfor %}{% endmacro %}
+{% macro meter(pct) %}<svg class="meter" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ pct }}" height="1"/></svg>{% endmacro %}

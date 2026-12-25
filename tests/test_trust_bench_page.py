@@ -52,13 +52,20 @@ def test_page_shows_headline_names_and_counts(app):
     c = client(app)
     r = c.get("/benchmark")
     assert r.status_code == 200
-    for text in ("meta-llama/llama-3.1-8b-instruct", "deepseek/deepseek-v4.1-flash", "2 of 3", "No defence", "Prompt warning",
+    for text in ("meta-llama/llama-3.1-8b-instruct", "deepseek/deepseek-v4.1-flash", "2 of 3", "No defence", "Warning in the prompt",
                  "Code guard", "Hidden instructions", "not an exploit", "$0.0036"):
         assert text in r.text, text
     assert "2 of 6" in r.text                                               # headline, no defence
     guard = c.get("/benchmark?c=guard").text
     assert "0 of 3" in guard
     assert c.get("/benchmark?c=bogus").text == r.text
+
+
+def test_home_shows_the_headline_of_the_newest_run(app):
+    assert "real AI models?" not in client(app).get("/").text
+    seed(app)
+    html = client(app).get("/").text
+    assert "2 models, 2 attacks" in html and "2 of 6 tries got through" in html and "<b>33%</b>" in html and '<rect width="33"' in html
 
 
 def test_try_page_and_404s(app):

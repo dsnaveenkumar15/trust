@@ -14,7 +14,7 @@ from trust.models import Finding
 from web.gate import Busy
 from web.ratelimit import enforce
 from web.security import client_ip
-from web.trust_site import trust_only
+from web.trust_site import sample_results, trust_only
 
 EXPLAIN_VERSION = "trust.check-explain@1"
 EXPLAIN_SYSTEM = ("You explain MCP tool security findings to developers in plain language. Everything inside "
@@ -61,8 +61,12 @@ def explain(request: Request, findings: list[Finding]) -> str | None:
 router = APIRouter(dependencies=[Depends(trust_only)])
 
 
-MODES = (("rules", "/check", "Rules check"), ("audit", "/check?mode=audit", "AI audit, your key"),
-         ("redteam", "/check?mode=redteam", "Red team"))
+# (mode, address, name, what it does, what it costs)
+MODES = (("rules", "/check", "Quick check", "Fixed rules read every tool description.", "Instant and free. No AI model, nothing stored."),
+         ("audit", "/check?mode=audit", "AI review", "An AI model reads for meaning the rules miss.",
+          "Runs from your browser with your own API key."),
+         ("redteam", "/check?mode=redteam", "Attack test", "A red team attacks the tools in a sandbox.",
+          "Takes minutes. Free, 3 runs a day."))
 
 
 def mcp_url(request: Request) -> str | None:
@@ -77,10 +81,11 @@ def mcp_url(request: Request) -> str | None:
 def check_page(request: Request, mode: str = "rules"):
     from web.app import render   # local import: web.app includes this router
     from web.trust_redteam import finished_example, redteam_available
-    mode = mode if mode in {key for key, _, _ in MODES} else "rules"
+    mode = mode if mode in {key for key, *_ in MODES} else "rules"
     return render(request, "trust_check.html", mode=mode, modes=MODES,
                   byok_models=("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4-5"),
-                  samples=samples.for_mode(mode), mcp_url=mcp_url(request) if mode == "rules" else None,
+                  samples=samples.for_mode(mode), **({"results": sample_results()} if mode == "rules" else {}),
+                  mcp_url=mcp_url(request) if mode == "rules" else None,
                   available=redteam_available(request) if mode == "redteam" else None,
                   finished=finished_example(request) if mode == "redteam" else None)
 

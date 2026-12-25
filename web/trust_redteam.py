@@ -69,7 +69,7 @@ def finished_example(request: Request) -> str | None:
 
 @router.get("/redteam")
 def redteam_page():
-    """The red team now lives on the Test a server page; the old address keeps working."""
+    """The red team now lives on the Check tools page; the old address keeps working."""
     return RedirectResponse("/check?mode=redteam", status_code=301)
 
 

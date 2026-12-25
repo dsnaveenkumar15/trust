@@ -1,4 +1,8 @@
 # tests/test_trust_home.py
+import json
+import re
+from html import unescape
+
 from fastapi.testclient import TestClient
 
 from tests.webutil import make_settings
@@ -9,26 +13,30 @@ def home(tmp_path):
     return TestClient(create_app(make_settings(tmp_path)), base_url="http://trust.localhost").get("/").text
 
 
-def test_home_is_a_console_with_the_working_checker_and_the_live_example(tmp_path):
+def test_home_is_one_work_area_with_the_checker_left_and_the_findings_right(tmp_path):
     html = home(tmp_path)
-    assert 'class="hero trust-hero"' in html and 'id="check-form"' in html and 'name="manifest"' in html
-    assert 'id="check-result"' in html and '<script src="/static/trust-check.js' in html
-    assert html.index('id="check-form"') < html.index('class="hero-visual"')       # checker left, example right
-    assert "Hidden instructions in" in html and "<mark>&lt;IMPORTANT&gt;" in html
-    assert "hero-copy" in html and html.count('class="hero ') == 1                # the generic hero is replaced, once
+    assert 'id="check-form"' in html and 'name="manifest"' in html and html.count('class="hero') == 1
+    assert html.index('id="check-form"') < html.index('id="check-result"')
+    assert html.index('src="/static/trust-check.js') < html.index('src="/static/trust-samples.js')   # samples use its renderer
 
 
-def test_home_is_complete_without_a_published_directory(tmp_path):
+def test_every_sample_on_home_carries_its_real_findings_and_the_first_one_opens_the_page(tmp_path):
+    found = re.findall(r'data-key="([^"]+)"[^>]*data-result="([^"]*)"( data-first="1")?', home(tmp_path))
+    results = {key: json.loads(unescape(result)) for key, result, _ in found}
+    assert [key for key, _, first in found if first] == ["poisoned"] and len(results) == 10
+    assert results["poisoned"]["tools"] == 8 and len(results["poisoned"]["findings"]) == 4 and results["clean"]["findings"] == []
+    assert "<IMPORTANT>" in results["poisoned"]["findings"][0]["quote"]
+
+
+def test_home_is_complete_without_a_published_directory_or_benchmark(tmp_path):
     html = home(tmp_path)
-    assert html.count('<use href="/static/themes/trust/icons.svg#i-') >= 5          # checker label + four capability cards
+    assert html.count('<use href="/static/themes/trust/icons.svg#i-') == 4
     for title in ("Hidden instructions", "Tool shadowing", "Invisible characters", "Risky capabilities"):
         assert f"<h3>{title}</h3>" in html, title
-    assert 'class="flow"' in html and html.count("<li>", html.index('class="flow"')) >= 3
-    assert "does not list other people" in html and "Published reviews" not in html
+    assert "Published reviews" not in html and "real AI models?" not in html
 
 
 def test_score_tables_sit_side_by_side_with_aligned_numbers(tmp_path):
-    import re
     html = TestClient(create_app(make_settings(tmp_path)), base_url="http://trust.localhost").get("/methodology").text
     block = html[html.index('<div class="score-tables">'):html.index("</div>", html.index('<div class="score-tables">'))]
     assert block.count('<table class="kv">') == 3

@@ -1,14 +1,16 @@
-<p>Paste the JSON your MCP server returns for <span class="mono">tools/list</span>. The description rules run instantly; nothing is stored.</p>
-<form id="check-form">
-  <textarea name="manifest" aria-label="Tool manifest JSON" placeholder='{"tools": [{"name": "add", "description": "Adds two numbers."}]}' required></textarea>
+<div class="cols2">
+<form id="check-form" class="f">
+  <label class="t" for="manifest">Tool list (the JSON an MCP server returns for tools/list)</label>
+  <textarea id="manifest" name="manifest" required spellcheck="false" placeholder='{"tools": [{"name": "add", "description": "Adds two numbers."}]}'></textarea>
   {% include "trust_samples.html" %}
-  <p><button type="submit">Check</button></p>
+  <div class="go"><button type="submit">Check now</button></div>
+  <p class="small">Free, no login. Nothing you paste is stored.</p>
 </form>
-<div id="check-result" aria-live="polite"></div>
+<section id="check-result" class="panel res" aria-label="Findings" aria-live="polite"></section>
+</div>
 {% if mcp_url %}
-<section class="mcp-note" aria-labelledby="mcp-title">
-  <h2 id="mcp-title">Use Trust from your own AI tool (MCP)</h2>
-  <p>Add this address as a remote MCP server (streamable HTTP): <code>{{ mcp_url }}</code></p>
-  <p>It has one tool, <code>check_tools</code>. Give it a tool list and it returns the findings of this rules check. Free, no login, nothing stored.</p>
+<section class="sec" aria-labelledby="mcp-title"><h2 id="mcp-title">Use this check from your own AI tool</h2>
+  <p class="sub">Add this address as a remote MCP server: <code>{{ mcp_url }}</code></p>
+  <p>It has one tool, <code>check_tools</code>. Give it a tool list and it returns the same findings. Free, no login, nothing stored.</p>
 </section>
 {% endif %}

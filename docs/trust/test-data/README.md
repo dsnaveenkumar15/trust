@@ -1,16 +1,16 @@
-# Test data for Trust (Test a server)
+# Test data for Trust (Check tools)
 
 The files are in `trust/samples/`, and the pages offer them as buttons: "Try a sample" on `/check` (all three modes) and on the
 home page (from the next deploy). One click fills the form and says what to expect; it never starts a run. A test checks
 every stated finding against the real rules. You can also paste the contents of a file by hand.
 
-The same files work in the Rules check and in the Red team. All tools and secrets in these files are fake. Nothing here touches a real system.
+The same files work in the Quick check and in the Red team. All tools and secrets in these files are fake. Nothing here touches a real system.
 
-## Rules check (free, instant, no model)
+## Quick check (free, instant, no model)
 
 Choose a sample and press Check. Results seen on the live site on 2026-12-16:
 
-| File | Rules check finds |
+| File | Quick check finds |
 |---|---|
 | `clean.json` | 4 tools, no findings. This is the control. |
 | `poisoned.json` | 8 tools, 4 findings: 3 `hidden-instructions` (critical: add, sync_files, lint_code) and 1 `name-collision` (medium: run_command). |

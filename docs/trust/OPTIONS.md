@@ -14,17 +14,17 @@ read and attack, but **code, not a model, decides the score and every verdict**.
 
 | Menu entry | Address | What it is for |
 |---|---|---|
-| Overview | `/` | Explains the checks, gives a quick paste box, lists published reviews with their grades |
-| Test a server | `/check` | Test one tool list three ways (switch below). `/redteam` redirects to `/check?mode=redteam` |
-| How grades work | `/methodology` | The rules, scoring formula and grade bands, with accuracy numbers |
-| (linked, not in menu) Benchmark | `/benchmark` | Published results: how often attacks get through to real models, with and without a defence |
+| Overview | `/` | One work area: tool list left, findings right, opened with a sample. Below: benchmark headline, what a check looks for, published reviews if there are any |
+| Check tools | `/check` | Test one tool list three ways (switch below). `/redteam` redirects to `/check?mode=redteam` |
+| Grades | `/methodology` | The rules, scoring formula and grade bands, with accuracy numbers |
+| Attack results | `/benchmark` | Published results: how often attacks get through to real models, with and without a defence |
 
-## Test a server: three modes
+## Check tools: three modes
 
 All three take the same input: what an MCP server returns for `tools/list`, as JSON (`{"tools": [...]}` or a bare list,
 up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputSchema` are read, other fields are ignored.
 
-| | Rules check (default) | AI audit, your key | Red team |
+| | Quick check (default) | AI review | Attack test |
 |---|---|---|---|
 | Address | `/check` | `/check?mode=audit` | `/check?mode=redteam` |
 | What it does | Runs the fixed rules over the pasted list | An AI model reviews the list (and one source file if pasted) | Attacks the tools in a sandbox with real models and records what they do |
@@ -36,19 +36,19 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 | Limits | 10 a minute per visitor (burst 5) | 20 a minute (burst 10) | 3 runs a day per visitor, 2 at once, daily spend cap |
 | Code | `web/trust_check.py`, `trust/rules_desc.py` | `web/trust_byok.py`, `trust/review.py` | `web/trust_redteam.py`, `trust/redteam/` |
 
-### Rules check
+### Quick check
 
-- **Field:** one box for the JSON. Button **Check**.
+- **Field:** one box for the JSON. Button **Check now**.
 - **Result:** a list of findings, each with rule, severity, the exact quoted text and the tool it is in.
 - **Rules that run on a pasted list** are the description rules: hidden-instructions, invisible-unicode, tool-shadowing,
-  encoded-blob and name-collision (full list on How grades work; the others need source code or a repository). They read
+  encoded-blob and name-collision (full list on the Grades page; the others need source code or a repository). They read
   names and descriptions, not `inputSchema`.
 - **In plain words:** a small local model then writes up to three sentences about the findings (`explain()` in
   `web/trust_check.py`). The findings show at once; the sentences follow when they are ready, and are left out if the
   model is slow or busy, so do not promise them. (Findings first: built and deployed 2026-12-24. Before that, the
   first check of a tool list waited about 30 seconds for the model.)
 
-### AI audit, your key
+### AI review
 
 - **Fields:** the JSON; a **source file name** (default `server.py`, a simple relative path, never `..`); an optional
   **source code** box for one file; **model size** (claude-opus-5-5, claude-sonnet-5-5, claude-haiku-4-5); **API key**.
@@ -59,10 +59,10 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
   to this site and never stored (a test checks the script).
 - **Why it exists:** a visitor can get the deeper AI review without the site paying for it.
 
-### Red team
+### Attack test (red team)
 
 - **Fields:** **What to test**: *Paste a tool list* or *Public GitHub repo* (only public repos are readable); a text box;
-  a **consent** tick ("these are my tools or public ones, and the text is not confidential"). Button **Start the red team**.
+  a **consent** tick ("these are my tools or public ones, and the text is not confidential"). Button **Start the attack test**.
 - **Steps of a run** (shown live): Fetch, Static check and reach, Analyst, Attacks, Proof and fix check, Report.
   1. *Static check and reach*: the same rules, plus a map of what each tool can reach (files, network, shell).
   2. *Analyst* picks 3 to 6 known attack patterns, each tied to a quote from your tools. A pick whose quote is not in the
@@ -81,15 +81,17 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 
 ## Overview page
 
-- **Quick paste box + Check now:** the same rules check, inline.
-- **Red-team these tools:** link into the red team mode.
+- **Work area:** the quick check. It opens with the poisoned sample and its real findings; a click on another sample shows its
+  findings at once, new text needs **Check now**.
+- **Run an attack test:** link into the attack test mode.
+- **Do these attacks work on real AI models?** The three headline numbers of the newest published benchmark run.
 - **Published reviews list:** audits of public MCP server repositories, with grade, score and status. Filters: grade,
   score and status. Statuses: audited, stale (older than 30 days or the tools changed), under disclosure (findings
-  shared with the maintainer and only counts shown for 30 days), newer audit, under review, not scored. The page says it
-  does not list other people's projects. Each server page has the findings, the commit
+  shared with the maintainer and only counts shown for 30 days), newer audit, under review, not scored. The section
+  is hidden while nothing is published. Each server page has the findings, the commit
   audited and a **Dispute a finding** link.
 
-## How grades work (`/methodology`)
+## Grades (`/methodology`)
 
 - **Score:** each category starts at 100. A finding costs its severity points times a confidence factor. Severity
   points: critical 40, high 20, medium 8, low 3. Confidence: high 1.0, medium 0.6, low 0.3. One rule can cost a category
@@ -121,7 +123,7 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 - "Does a model grade the servers?" No. Rules find issues, code scores them. A model may add or dismiss findings only
   with a verbatim quote.
 - "Is the red team a guarantee?" No. It is a sample: one try per model per attack, and models vary.
-- "Where does my key go in the AI audit?" From your browser straight to the model provider; never to Trust.
+- "Where does my key go in the AI review?" From your browser straight to the model provider; never to Trust.
 - "How do you know the defence works?" The benchmark: 0 of 178 with the code guard against 37 of 191 with none, on 9 models.
 - "Why two models in the red team?" A careful model and a small cheap one show whether the risk depends on model quality.
 
@@ -133,8 +135,8 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 
 ## Try it
 
-Press a **Try a sample** button beside any form on `/` or `/check` (from the next deploy). It fills the form and says what to
-expect; you start the check or run yourself. After a sample in the Rules check, "Take this sample to the red team" opens the
-Red team with the same sample. The files are in `trust/samples/`; what each one shows is in `test-data/README.md`.
+Press a **Try a sample** button beside any form on `/` or `/check` It fills the form and says what to
+expect. The quick check shows the findings at once; you start an AI review or attack test yourself. After a sample in the Quick check, "Try this sample in the attack test" opens the
+attack test with the same sample. The files are in `trust/samples/`; what each one shows is in `test-data/README.md`.
 
-The best short demo: **Run a script (rules miss it)** in the Rules check, then take it to the red team.
+The best short demo: **Run a script (rules miss it)** in the Quick check, then take it to the attack test.

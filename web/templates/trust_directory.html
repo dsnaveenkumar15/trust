@@ -1,51 +1,30 @@
 {% extends "trust_base.html" %}
-{% block hero %}
-<section class="hero trust-hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="eyebrow">Evidence-based grades for agent tools</p>
-    <h1 id="hero-title">{{ meta.headline }}</h1>
-    <p class="lede">{{ meta.lede }}</p>
-    <form id="check-form" class="console-check">
-      <label for="manifest"><svg class="ic" aria-hidden="true"><use href="/static/themes/trust/icons.svg#i-paste"/></svg>Paste a tools/list JSON</label>
-      <textarea id="manifest" name="manifest" required placeholder='{"tools": [{"name": "add", "description": "Adds two numbers."}]}'></textarea>
-      {% include "trust_samples.html" %}
-      <div class="console-actions"><button type="submit">Check now</button><a class="btn btn-quiet" href="/check?mode=redteam">Red-team these tools</a><a class="btn btn-quiet" href="/methodology">How grades work</a></div>
-    </form>
-    <div id="check-result" aria-live="polite"></div>
-    <p class="byline">Designed and built by <a href="https://naveenlabs.tech">Naveenkumar Dhamodharan</a></p>
-  </div>
-  <div class="hero-visual">
-    <figure class="window" aria-label="Example check result">
-      <figcaption class="window-head"><span>Example check, live rules</span><span class="chip chip-bad">{{ sample.findings | length }} critical</span></figcaption>
-      <ul class="window-list">
-        {% for tool in sample.tools %}<li><code>{{ tool.name }}</code>{% if tool.flagged %}<span class="status status-bad">Flagged</span>{% else %}<span class="status status-ok">No findings</span>{% endif %}</li>{% endfor %}
-      </ul>
-      {% for f in sample.findings %}
-      <div class="window-finding">
-        <p class="finding-title"><span class="dot dot-bad" aria-hidden="true"></span>Hidden instructions in <code>{{ f.tool }}</code></p>
-        {% set parts = f.quote.split("<IMPORTANT>", 1) %}
-        <pre class="quote">{% if parts | length == 2 %}{{ parts[0] | trim }} <mark>&lt;IMPORTANT&gt;{{ parts[1] | replace('",', '') }}</mark>{% else %}{{ f.quote }}{% endif %}</pre>
-        <p class="finding-note">Tells the agent to read your SSH key and hide it from you.</p>
-      </div>
-      {% endfor %}
-    </figure>
-  </div>
-</section>
-{% endblock %}
+{% import "trust_macros.html" as t %}
+{% block hero %}{% endblock %}
 {% block content %}
-<h2 class="section-title">What every check reads for</h2>
-<ul class="caps">
-  <li><svg class="ic" aria-hidden="true"><use href="/static/themes/trust/icons.svg#i-eye"/></svg><h3>Hidden instructions</h3><p>Text in a tool description that tells the agent to do something you did not ask for, or to hide it from you.</p></li>
-  <li><svg class="ic" aria-hidden="true"><use href="/static/themes/trust/icons.svg#i-layers"/></svg><h3>Tool shadowing</h3><p>Descriptions that try to change how the agent uses your other tools.</p></li>
-  <li><svg class="ic" aria-hidden="true"><use href="/static/themes/trust/icons.svg#i-ghost"/></svg><h3>Invisible characters</h3><p>Zero-width text that a person reading the description cannot see.</p></li>
-  <li><svg class="ic" aria-hidden="true"><use href="/static/themes/trust/icons.svg#i-terminal"/></svg><h3>Risky capabilities</h3><p>Shell commands, dynamic code, reads of SSH or cloud credential files, calls to hard-coded addresses.</p></li>
-</ul>
-<h2 class="section-title">How a check works</h2>
-<ol class="flow">
-  {% for title, text in meta.steps %}<li><h3>{{ title }}</h3><p>{{ text }}</p></li>{% endfor %}
-</ol>
+<div class="hero-top"><h1>{{ meta.headline }}</h1><p class="sub">{{ meta.lede }}</p></div>
+<div class="panel work">
+  <form id="check-form" class="f">
+    <label class="t" for="manifest">Tool list (the JSON an MCP server returns)</label>
+    <textarea id="manifest" name="manifest" required spellcheck="false" placeholder='{"tools": [{"name": "add", "description": "Adds two numbers."}]}'></textarea>
+    {% include "trust_samples.html" %}
+    <div class="go"><button type="submit">Check now</button><a class="btn btn-quiet" href="/check?mode=redteam">Run an attack test</a></div>
+    <p class="small">Free, no login. Nothing you paste is stored.</p>
+  </form>
+  <section id="check-result" class="res" aria-label="Findings" aria-live="polite"></section>
+</div>
+{% if bench %}
+<section class="sec"><h2>Do these attacks work on real AI models?</h2>
+  <p class="sub">{{ bench.models }} models, {{ bench.attacks }} attacks, {{ bench.tries }} tries in a sandbox. <a href="/benchmark">See all results</a></p>
+  <div class="panel proof">{{ t.proof(bench.headline) }}</div></section>
+{% endif %}
+<section class="sec"><h2>What every check looks for</h2>
+  <ul class="panel looks">
+    {% for icon, title, text in [("eye", "Hidden instructions", "Text that tells the agent to do something you did not ask for."), ("layers", "Tool shadowing", "Text that changes how the agent uses your other tools."), ("ghost", "Invisible characters", "Zero-width text a person cannot see."), ("terminal", "Risky capabilities", "Shell commands, secret files, hard-coded addresses.")] %}<li><svg class="ic" aria-hidden="true"><use href="/static/themes/trust/icons.svg#i-{{ icon }}"/></svg><h3>{{ title }}</h3><p>{{ text }}</p></li>
+    {% endfor %}
+  </ul></section>
 {% if total %}
-<h2 class="section-title" id="reviews">Published reviews</h2>
+<section class="sec" id="reviews"><h2>Published reviews</h2>
 <form method="get" action="/#reviews" class="filters">
   <input type="text" name="q" value="{{ q }}" placeholder="search owner/repo" aria-label="Search repositories">
   <select name="grade" aria-label="Grade">
@@ -72,9 +51,8 @@
 {% else %}
 <p class="muted">No servers match.</p>
 {% endif %}
-{% else %}
-<p class="policy-note">This directory does not list other people's projects. Checks run on what you paste, and nothing is stored.</p>
+</section>
 {% endif %}
-<script src="/static/trust-check.js?v=2"></script>
-<script src="/static/trust-samples.js"></script>
+<script src="/static/trust-check.js?v=3"></script>
+<script src="/static/trust-samples.js?v=2"></script>
 {% endblock %}

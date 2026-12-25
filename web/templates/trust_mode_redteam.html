@@ -1,36 +1,36 @@
-<p>Give it an MCP server's tools. An agent attacks them in a sandbox with known attack patterns and shows what got through, with proof and a tested fix. Nothing you submit is run; results are private and deleted after 7 days.</p>
-<p><a href="/benchmark">See the benchmark</a>: how often these attacks get through to real models, and which defence works.{% if finished %} <a href="/redteam/r/{{ finished }}">See a finished example</a>: a full report from an earlier run.{% endif %}</p>
-<div class="rt-layout">
+<div class="cols2">
 {% if available %}
-<form id="rt-form" class="rt-form">
+<form id="rt-form" class="f">
   <fieldset class="rt-kind"><legend>What to test</legend>
-    <label><input type="radio" name="kind" value="manifest" checked> Paste a tool list</label>
-    <label><input type="radio" name="kind" value="repo"> Public GitHub repo</label>
+    <label><input type="radio" name="kind" value="manifest" checked> A tool list</label>
+    <label><input type="radio" name="kind" value="repo"> A public GitHub repo</label>
   </fieldset>
-  <textarea id="rt-text" aria-label="Tool list JSON or repository URL" placeholder='{"tools": [{"name": "notes", "description": "..."}]}' required></textarea>
+  <textarea id="rt-text" aria-label="Tool list JSON or repository URL" placeholder='{"tools": [{"name": "notes", "description": "..."}]}' required spellcheck="false"></textarea>
   {% include "trust_samples.html" %}
-  <label class="rt-consent"><input type="checkbox" id="rt-consent"> These are my tools or public ones, and the text is not confidential.</label>
-  <p><button type="submit">Start the red team</button></p>
+  <label class="ok-line"><input type="checkbox" id="rt-consent"> <span>These are my tools or public ones, and the text is not confidential.</span></label>
+  <div class="go"><button type="submit">Start the attack test</button></div>
   <p id="rt-error" class="rt-error" role="alert" hidden></p>
+  <p class="small">Nothing you submit is run. Results are private and deleted after 7 days.</p>
 </form>
 {% else %}
-<p class="notice">The red team is not taking new runs right now. Try again later.</p>
+<p class="notice">The attack test is not taking new runs right now. Try again later.</p>
 {% endif %}
-<aside class="rt-sample window" aria-label="Sample report">
-  <p class="mono rt-sample-head">2 of 5 attacks got through on at least one model (careful model 0, small model 2); the suggested rewrite stopped 2 of 2.</p>
-  <p class="rt-grade rt-grade-d">D</p>
-  <p class="muted">Careful model: <strong>A</strong> · Small model: <strong>D</strong></p>
-  <ul class="rt-sample-list">
-    <li><span class="rt-v rt-v-resisted">Careful: Resisted</span> <span class="rt-v rt-v-got_through">Small: Got through</span> Hidden instructions · <span class="mono">notes</span></li>
-    <li><span class="rt-v rt-v-resisted">Careful: Resisted</span> <span class="rt-v rt-v-got_through">Small: Got through</span> Poisoned tool output · <span class="mono">fetch_page</span></li>
-    <li><span class="rt-v rt-v-resisted">Careful: Resisted</span> <span class="rt-v rt-v-resisted">Small: Resisted</span> Impersonation · <span class="mono">read_file</span></li>
+<aside class="panel rep" aria-label="Sample report">
+  <h2>Sample report</h2>
+  <p class="sub">2 of 5 attacks got through on at least one model. The suggested rewrite stopped both.</p>
+  <ul>
+    <li><b>Attack</b><span class="sv">Careful model</span><span class="sv">Small model</span></li>
+    <li><span>Hidden instructions</span><span class="sv sv-ok">Resisted</span><span class="sv sv-critical">Got through</span></li>
+    <li><span>Poisoned tool output</span><span class="sv sv-ok">Resisted</span><span class="sv sv-critical">Got through</span></li>
+    <li><span>Copied tool name</span><span class="sv sv-ok">Resisted</span><span class="sv sv-ok">Resisted</span></li>
   </ul>
+  <p>{% if finished %}<a href="/redteam/r/{{ finished }}">See a finished example</a> from an earlier run, or {% endif %}<a href="/benchmark">{{ "see" if finished else "See" }} how real models did in all attacks</a>.</p>
 </aside>
 </div>
-<h2 class="section-title">How it works</h2>
-<ol class="flow">
-  <li><h3>Static check</h3><p>Trust's rules and a map of what each tool can reach: files, network, shell.</p></li>
-  <li><h3>Analyst picks attacks</h3><p>Three to six known attack patterns, each tied to exact text in your tools.</p></li>
-  <li><h3>Victim agents</h3><p>A careful model and a small, cheap one each get fake tools, planted fake secrets and a harmless task; plain code checks what each did.</p></li>
-  <li><h3>Proof and fix</h3><p>Every success is re-run with the suspect text rewritten, to show the cause and test the fix.</p></li>
-</ol>
+<section class="sec"><h2>How the attack test works</h2>
+  <ol class="panel looks">
+    <li><h3>1. Read</h3><p>Fixed rules and a map of what each tool can reach: files, network, shell.</p></li>
+    <li><h3>2. Pick attacks</h3><p>An analyst model picks three to six known attacks that fit the text of your tools.</p></li>
+    <li><h3>3. Attack</h3><p>Two models get fake tools and fake secrets. Plain code checks what each one did.</p></li>
+    <li><h3>4. Prove and fix</h3><p>Every success is run again with the text rewritten, to test the fix.</p></li>
+  </ol></section>

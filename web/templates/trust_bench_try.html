@@ -1,7 +1,7 @@
 {% extends "trust_base.html" %}
-{% block title %}Benchmark try · {{ meta.name }}{% endblock %}
+{% block title %}One try · {{ meta.name }}{% endblock %}
 {% block content %}
-<p><a href="/benchmark?c={{ t.condition }}">← Benchmark</a></p>
+<p><a href="/benchmark?c={{ t.condition }}">Back to the attack results</a></p>
 <h1><span class="rt-v rt-v-{{ t.verdict }}">{{ verdict }}</span> {{ t.attack }}</h1>
 <p class="mono muted">{{ t.model }} · {{ label }} · try {{ t.n + 1 }}</p>
 {% if t.hits %}<p>Checks that fired: <span class="mono">{{ t.hits | join(", ") }}</span></p>{% endif %}

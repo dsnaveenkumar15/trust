@@ -12,8 +12,8 @@ Last reviewed: 2026-12-24.
 
 | Feature | Where | How |
 |---|---|---|
-| Check a tool list (Rules check) | `/check` | A visitor pastes an MCP server's `tools/list`; the rules engine reports risky descriptions and capabilities. No model, nothing stored |
-| Bring-your-own-key review (AI audit) | `/check?mode=audit` | The visitor's browser calls the model provider with the visitor's own key; the key never reaches the server |
+| Check a tool list (Quick check) | `/check` | A visitor pastes an MCP server's `tools/list`; the rules engine reports risky descriptions and capabilities. No model, nothing stored |
+| Bring-your-own-key review (AI review) | `/check?mode=audit` | The visitor's browser calls the model provider with the visitor's own key; the key never reaches the server |
 | Methodology | `/methodology` | Every rule, its severity and what it looks for |
 | Audit directory | `/` | Published audits of MCP servers. Production publishes no third-party grades (`TRUST_THIRD_PARTY` unset), so the home shows the checker beside a live-rules example |
 | Samples ("Try a sample") | every form on `/` and `/check` | Ready tool lists in `trust/samples/`; one click fills the form and says what to expect, and never starts a run. A test checks each stated finding against the real rules. Live since 2026-12-24 |
@@ -142,7 +142,7 @@ same parser and rules as the page (`trust/manifest.py`), calls no model, fetches
 The input is hostile by nature, and a model may read the answer. So `inputSchema` is dropped before the rules run (they do
 not read it), quotes are at most 200 characters with invisible characters written out as `[U+200B]`, and error messages
 never repeat the input. A test runs the rules on the server's own tool list. The web layer serves it at `/mcp` when
-`MCP_ENABLED=1`; the Rules check page shows the address under the same switch.
+`MCP_ENABLED=1`; the Quick check page shows the address under the same switch.
 
 ## 5. Owner controls
 

@@ -1,10 +1,12 @@
 {% extends "trust_base.html" %}
-{% block title %}How grades work · {{ meta.name }}{% endblock %}
+{% block title %}Grades · {{ meta.name }}{% endblock %}
 {% block content %}
 <h1>How grades work</h1>
-<p>Each audit reads one repository at one commit, extracts its tool definitions and runs deterministic rules. An AI reviewer may confirm or dismiss rule findings with a reason code, and may add findings only when it quotes the source verbatim. Code, not the model, computes the score.</p>
-<h2>Score</h2>
-<p>A finding costs its category <span class="mono">severity points × confidence factor</span>. One rule can cost a category at most {{ m.rule_cap_multiplier }}× its severity points. Categories start at 100; the total is their weighted mean.</p>
+<p class="sub">Every category starts at 100 points. Each finding takes points away. Code computes the score, never an AI model.</p>
+<div class="scale">{% for b in m.grade_bands %}<div><i class="g-{{ b.grade }}">{{ b.grade }}</i><span>{% if loop.first %}{{ b.min }} to 100{% else %}{{ b.min }} to {{ loop.previtem.min - 1 }}{% endif %}</span></div>{% endfor %}<div><i class="g-F">F</i><span>below {{ (m.grade_bands | last).min }}</span></div></div>
+<p class="small">With one critical finding the grade cannot be better than {{ m.critical_cap }}.</p>
+<section class="sec"><h2>How points are taken</h2>
+<p class="sub">Severity points times confidence factor, inside one category. One rule can cost at most {{ m.rule_cap_multiplier }} times its points. The total is the weighted mean of the categories.</p>
 <div class="score-tables">
 <table class="kv">
   <colgroup><col><col class="kv-value"></colgroup>
@@ -22,19 +24,26 @@
   {% for k, v in m.category_weights.items() %}<tr><td>{{ k | replace("_", " ") }}</td><td class="mono num">{{ v }}</td></tr>{% endfor %}
 </table>
 </div>
-<p>Grades: {% for b in m.grade_bands %}{{ b.grade }} ≥ {{ b.min }}, {% endfor %}otherwise F. Any critical finding caps the grade at {{ m.critical_cap }}.</p>
-<h2>Rules</h2>
-<table>
-  <tr><th>rule</th><th>category</th><th>severity</th><th>dismissable</th><th>checks</th></tr>
-  {% for r in m.rules %}<tr><td class="mono">{{ r.rule }}</td><td>{{ r.category }}</td><td>{{ r.severity }}</td><td>{{ "yes" if r.dismissable else "no" }}</td><td>{{ r.checks }}</td></tr>{% endfor %}
-</table>
-<h2>Accuracy</h2>
+</section>
+<section class="sec"><h2>All rules</h2>
+<div class="rules-w"><table class="rules">
+  <tr><th>rule</th><th>category</th><th>severity</th><th>AI may dismiss it</th><th>what it checks</th></tr>
+  {% for r in m.rules %}<tr><td class="mono">{{ r.rule }}</td><td>{{ r.category | replace("_", " ") }}</td><td><span class="sv sv-{{ r.severity }}">{{ r.severity | capitalize }}</span></td><td>{{ "yes" if r.dismissable else "no" }}</td><td>{{ r.checks }}</td></tr>{% endfor %}
+</table></div>
+</section>
+<section class="sec"><div class="facts">
+<div><h3>How accurate the rules are</h3>
 {% if m.evaluation %}
-<p>On {{ m.evaluation.cases }} labelled cases the critical/high rules score precision <span class="mono">{{ m.evaluation.precision }}</span> and recall <span class="mono">{{ m.evaluation.recall }}</span>. CI fails if either drops.</p>
+<p>On {{ m.evaluation.cases }} labelled cases the critical and high rules score precision {{ m.evaluation.precision }} and recall {{ m.evaluation.recall }}. The build fails if either drops.</p>
 {% else %}
-<p class="muted">Evaluation results unavailable.</p>
-{% endif %}
-<h2>Disclosure</h2>
-<p>Harsh results are approved by a person before publishing. Apparently unintentional vulnerabilities are held for {{ m.embargo_days }} days while the maintainer is told; the listing shows only counts until then. Audits older than {{ m.stale_days }} days, or whose tool definitions changed since, are marked stale.</p>
-<p class="muted mono">rules v{{ m.versions.ruleset }} · scoring v{{ m.versions.scoring }} · {{ m.versions.prompt }}</p>
+<p>Evaluation results unavailable.</p>
+{% endif %}</div>
+<div><h3>What the AI reviewer may do</h3>
+<p>It may confirm or dismiss a finding with a reason code, and add one only when it quotes the source word for word.</p></div>
+<div><h3>Before anything is published</h3>
+<p>A person approves harsh results. Vulnerabilities that look unintended are held for {{ m.embargo_days }} days while the maintainer is told; until then only counts are shown.</p></div>
+<div><h3>When a grade gets old</h3>
+<p>An audit reads one repository at one commit. After {{ m.stale_days }} days, or when the tools changed, it is marked stale.</p></div>
+</div>
+<p class="small mono">rules v{{ m.versions.ruleset }}, scoring v{{ m.versions.scoring }}, {{ m.versions.prompt }}</p></section>
 {% endblock %}

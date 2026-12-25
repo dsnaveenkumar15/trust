@@ -28,7 +28,7 @@
         })
         .catch(function (err) {
           button.disabled = false;
-          error.textContent = err.message === "Failed to fetch" ? "The red team could not be reached. Check your connection and try again." : err.message;
+          error.textContent = err.message === "Failed to fetch" ? "The attack test could not be reached. Check your connection and try again." : err.message;
           error.hidden = false;
         });
     });

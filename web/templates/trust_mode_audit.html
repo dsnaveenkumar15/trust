@@ -1,13 +1,21 @@
-<p class="muted">Runs an AI review of the same kind used for audits, from your browser with your own API key. The key goes only to the model provider's API; it is never sent to this site and never stored.</p>
-<form id="byok-form">
-  <textarea name="manifest" aria-label="Tool manifest JSON" required></textarea>
+<div class="cols2">
+<form id="byok-form" class="f">
+  <label class="t" for="manifest">Tool list (the JSON an MCP server returns for tools/list)</label>
+  <textarea id="manifest" name="manifest" required spellcheck="false"></textarea>
   {% include "trust_samples.html" %}
-  <p><input type="text" name="filename" value="server.py" aria-label="Source file name"></p>
-  <textarea name="code" aria-label="Server source code (optional)" placeholder="optional: paste one server source file"></textarea>
-  <p>
+  <details class="more"><summary>Add one source file (optional)</summary>
+    <label class="t" for="filename">File name</label><input type="text" id="filename" name="filename" value="server.py">
+    <label class="t" for="code">Source code</label><textarea id="code" name="code" spellcheck="false"></textarea>
+  </details>
+  <div class="row">
     <select name="model" aria-label="Model size">{% for m in byok_models %}<option value="{{ m }}">{{ m | model_label }}</option>{% endfor %}</select>
-    <input type="password" id="byok-key" autocomplete="off" aria-label="API key" placeholder="your API key" required>
-    <button type="submit">Run deep audit</button>
-  </p>
+    <input type="password" id="byok-key" autocomplete="off" aria-label="API key" placeholder="Your API key" required>
+  </div>
+  <div class="go"><button type="submit">Start the AI review</button></div>
+  <p class="small">The key goes only to the model provider. It is never sent to this site and never stored.</p>
 </form>
-<div id="byok-result" aria-live="polite"></div>
+<section id="byok-result" class="panel res" aria-label="Review" aria-live="polite">
+  <div class="res-h"><h2>What you get</h2></div>
+  <p>A grade and a list of findings, shown the same way as in the quick check. The model proposes, code checks every quote and computes the score.</p>
+</section>
+</div>

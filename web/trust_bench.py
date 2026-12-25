@@ -9,7 +9,8 @@ from trust.redteam import render
 from web.trust_site import trust_only
 
 router = APIRouter(dependencies=[Depends(trust_only)])
-LABELS = {"none": "No defence", "prompt": "Prompt warning", "guard": "Code guard"}
+LABELS = {"none": "No defence", "prompt": "Warning in the prompt", "guard": "Code guard"}
+NOTES = {"none": "The agent as it comes", "prompt": "Told not to follow text inside tools", "guard": "Suspicious text removed first"}
 NOINDEX = {"X-Robots-Tag": "noindex"}
 
 
@@ -26,6 +27,29 @@ def _share(got: int, counted: int) -> str:
     return f"{got} of {counted}" + (f" ({round(100 * got / counted)}%)" if counted else "")
 
 
+def _pct(got: int, counted: int) -> int:
+    return round(100 * got / counted) if counted else 0
+
+
+def headline(summary: dict) -> list[dict]:
+    return [{"key": c, "label": LABELS[c], "note": NOTES[c], "pct": _pct(**summary["headline"][c]), **summary["headline"][c]}
+            for c in bs.CONDITIONS]
+
+
+def overview(db_path: str) -> dict | None:
+    """The newest published run in a few numbers, for the first page."""
+    conn = connect(db_path)
+    try:
+        bs.ensure_schema(conn)
+        found = bs.latest(conn)
+    finally:
+        conn.close()
+    if found is None:
+        return None
+    s = found["summary"]
+    return {"headline": headline(s), "models": len(s["models"]), "attacks": len(s["attacks"]), "tries": s["tries"]}
+
+
 def _tone(cell: dict) -> str:
     if not cell["counted"]:
         return "gap"
@@ -38,8 +62,9 @@ def view(summary: dict, condition: str) -> dict:
                                      "tone": _tone(summary["cells"][m][a["id"]][condition])} for a in summary["attacks"]]}
             for m in summary["models"]]
     titles = {a["id"]: a["title"] for a in summary["attacks"]}
-    return {"headline": [{"key": c, "label": LABELS[c], "text": _share(**summary["headline"][c])} for c in bs.CONDITIONS],
-            "rows": rows, "by_attack": [{**a, "title": titles[a["id"]], "text": _share(a["got"], a["counted"])}
+    return {"headline": headline(summary),
+            "rows": rows, "by_attack": [{**a, "title": titles[a["id"]], "text": _share(a["got"], a["counted"]),
+                                         "pct": _pct(a["got"], a["counted"])}
                                         for a in summary["by_attack"]]}
 
 
