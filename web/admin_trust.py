@@ -10,7 +10,7 @@ router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 def section(conn, now: float) -> dict:
     redteam_runs.STORE.ensure_schema(conn)
-    cfg = redteam_runs.load_config()
+    cfg = redteam_runs.STORE.effective_config(conn, redteam_runs.load_config())     # with the limits set in the console
     return {"redteam_spend": redteam_runs.STORE.day_spend(conn, now), "redteam_cap": cfg.daily_usd,
             "redteam_configured": cfg.enabled, "redteam_switch": redteam_runs.STORE.is_enabled(conn),
             "redteam_runs": redteam_runs.STORE.recent(conn, 20)}

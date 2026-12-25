@@ -5,7 +5,7 @@ import time
 import httpx
 
 from core.claude_cli import ClaudeCliBackend  # noqa: F401  (kept importable for callers and tests)
-from core.control.batch import make_backend
+from core.control.batch import make_backend, model_name
 from core.github import GitHub
 from core.jobs import enqueue
 from core.periodic import schedule
@@ -67,14 +67,13 @@ def build_job_types(conn, github=None, backend=None, use_llm: bool = True, regis
         backend = None
     elif backend is None:
         backend = make_backend(conn, os.environ, "TRUST_MODEL")      # OpenRouter under the daily cap, else the Claude CLI
-    model = getattr(getattr(backend, "inner", backend), "model", None) or getattr(backend, "name", None)
     audit_stages = [
         ("fetch", lambda job, out: stage_fetch(github, job.payload["repo"], job.payload["sha"])),
         ("extract", lambda job, out: stage_extract(out["fetch"])),
         ("rules", lambda job, out: stage_rules(out["fetch"], out["extract"], time.time())),
         ("review", lambda job, out: stage_review(conn, backend, out["fetch"], out["extract"], out["rules"])),
         ("score", lambda job, out: stage_score(out["extract"], out["review"])),
-        ("record", lambda job, out: stage_record(conn, out, model, time.time())),
+        ("record", lambda job, out: stage_record(conn, out, model_name(backend), time.time())),
     ]
     discover_stages = [
         ("collect", lambda job, out: collect(conn, github, registry_client, time.time(),

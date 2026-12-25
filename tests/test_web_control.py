@@ -1,3 +1,5 @@
+import dataclasses
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -119,3 +121,87 @@ def test_a_long_job_error_is_cut_short_in_the_report(app):
     conn.execute("UPDATE jobs SET state='dead', last_error=? WHERE id=?", ("x" * 500, jid))
     job = next(j for j in call(app).json()["jobs"] if j["type"] == "trust.audit")
     assert job["state"] == "dead" and len(job["error"]) <= 160
+
+
+# --- the model an agent uses ---------------------------------------------------------------------------------------------
+
+DEEPSEEK, GLM, QWEN = "deepseek/deepseek-v4.1-flash", "z-ai/glm-5.3-flash", "qwen/qwen3.8-flash"
+
+
+@pytest.fixture
+def both(tmp_path, monkeypatch):
+    """All three apps in one process, with the models the server uses."""
+    from core.control import brake
+    env = {"CONTROL_TOKEN": TOKEN, "OPENROUTER_API_KEY": "k", "BATCH_MODEL": DEEPSEEK, "REDTEAM_SMALL_MODELS": "meta-llama/llama-3.1-8b-instruct",
+           "AGENT_PUBLIC_MODELS": "nvidia/free:free"}
+    for p in ("REDTEAM_", "AGENT_", "ARCHITECT_"):
+        env |= {p + "ENABLED": "1", p + "FAST_MODELS": DEEPSEEK, p + "STRONG_MODELS": GLM}
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(brake, "_fetch", lambda key, client: None)
+    return create_app(make_settings(tmp_path))
+
+
+def choices(app, prefix):
+    agent = next(a for a in call(app).json()["agents"] if a["prefix"] == prefix)
+    return {c["key"].split(".")[1]: c for c in agent["choices"]}, agent["models"]
+
+
+def test_each_agent_offers_its_models_with_prices_and_plain_names(both):
+    found = {a["prefix"]: a for a in call(both).json()["agents"]}
+    if not found:
+        pytest.skip("no agent in this app")
+    for a in found.values():
+        by_key = {c["key"]: c for c in a["choices"]}
+        fast = by_key[f"{a['prefix']}.fast_model"]
+        assert fast["value"] == fast["default"] == DEEPSEEK and fast["overridden"] is False
+        assert fast["label"] and all(o["usd_in"] is not None for c in a["choices"] for o in c["options"])
+        assert {DEEPSEEK, GLM, QWEN} <= {o["id"] for o in fast["options"]}
+
+
+@pytest.mark.parametrize("prefix", ["redteam", "agent", "architect"])
+def test_a_chosen_model_goes_first_and_clearing_brings_the_default_back(both, prefix):
+    if prefix not in {a["prefix"] for a in call(both).json()["agents"]}:
+        pytest.skip("agent of another app")
+    r = call(both, "post", json={"key": f"{prefix}.fast_model", "value": QWEN, "note": "try"})
+    assert r.status_code == 200 and r.json()["effective"] == QWEN
+    offered, used = choices(both, prefix)
+    assert used["victim"] == ([QWEN] if prefix == "redteam" else [QWEN, DEEPSEEK])      # the red team report names the model it attacked
+    assert offered["fast_model"]["overridden"] is True and offered["fast_model"]["default"] == DEEPSEEK
+    assert call(both, "post", json={"key": f"{prefix}.fast_model", "value": None}).json()["effective"] == DEEPSEEK
+    assert choices(both, prefix)[1]["victim"] == [DEEPSEEK]
+
+
+@pytest.mark.parametrize("value", ["some/unknown-model", "", 5, True, "meta-llama/llama-3.1-8b-instruct"])
+def test_a_model_outside_the_list_is_refused(both, value):
+    prefix = call(both).json()["agents"][0]["prefix"]
+    assert call(both, "post", json={"key": f"{prefix}.fast_model", "value": value}).status_code == 400
+    assert choices(both, prefix)[0]["fast_model"]["overridden"] is False
+
+
+def test_one_model_cannot_check_its_own_work(both):
+    prefix = call(both).json()["agents"][0]["prefix"]
+    r = call(both, "post", json={"key": f"{prefix}.fast_model", "value": GLM})
+    assert r.status_code == 400 and "must be different" in r.json()["error"]
+    assert call(both, "post", json={"key": f"{prefix}.strong_model", "value": QWEN}).status_code == 200
+    assert call(both, "post", json={"key": f"{prefix}.fast_model", "value": GLM}).status_code == 200
+    assert call(both, "post", json={"key": f"{prefix}.strong_model", "value": None}).status_code == 400      # back to GLM: the same clash
+
+
+def test_the_batch_model_can_be_changed(both):
+    assert call(both, "post", json={"key": "batch.model", "value": QWEN}).status_code == 200
+    b = call(both).json()["batch"]
+    assert b["model"] == QWEN and b["choice"]["default"] == DEEPSEEK
+    assert call(both, "post", json={"key": "batch.model", "value": "x/y"}).status_code == 400
+
+
+def test_the_question_box_settings_exist_only_where_it_runs_on_openrouter(both):
+    assert call(both).json()["ask"] is None
+    assert call(both, "post", json={"key": "ask.daily_usd", "value": 0.05}).status_code == 400
+    if "radar" not in both.state.settings.enabled_planets:
+        pytest.skip("Radar's question box")
+    both.state.settings = dataclasses.replace(both.state.settings, ask_model=DEEPSEEK, openrouter_key="k")
+    assert call(both, "post", json={"key": "ask.daily_usd", "value": 0.05}).status_code == 200
+    assert call(both, "post", json={"key": "ask.model", "value": QWEN}).status_code == 200
+    ask = call(both).json()["ask"]
+    assert ask["daily_usd"] == 0.05 and ask["default_daily_usd"] == 0.02 and ask["model"]["value"] == QWEN

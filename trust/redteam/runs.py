@@ -26,6 +26,7 @@ DEFAULTS = dict(strong_effort="low", daily_usd=0.25, run_usd=0.10, run_tokens=1_
 @dataclass
 class RedTeamConfig(AgentConfig):
     small_models: list[str] = field(default_factory=list)       # the optional second, cheaper victim (REDTEAM_SMALL_MODELS)
+    no_backup: tuple = ("fast_models", "small_models")           # a report names the model it attacked: a chosen one gets no stand-in
 
 
 def load_config(env=os.environ) -> RedTeamConfig:
