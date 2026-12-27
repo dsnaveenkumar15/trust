@@ -34,3 +34,9 @@
     <li><h3>3. Attack</h3><p>Two models get fake tools and fake secrets. Plain code checks what each one did.</p></li>
     <li><h3>4. Prove and fix</h3><p>Every success is run again with the text rewritten, to test the fix.</p></li>
   </ol></section>
+{% if a2a_card %}
+<section class="sec" aria-labelledby="a2a-title"><h2 id="a2a-title">Let your own agent ask for this test</h2>
+  <p class="sub">Give your agent this address (A2A 1.0): <code>{{ a2a_card }}</code></p>
+  <p>It says what this agent can do and where to send the task. Your agent sends a repository or a tool list, follows the steps and gets the grade and the attacks back. Free, no login, the same limits as this page.</p>
+</section>
+{% endif %}

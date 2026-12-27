@@ -2,7 +2,7 @@
 
 What every page and option in Trust does, why it exists, what it costs and where it lives in the code. Written so one
 person can answer "what does this do?" without opening the app. Numbers are from the code and the live pages on
-2026-12-16; the file named in each row is where to check.
+2026-12-16 (section "For other agents": 2026-12-27); the file named in each row is where to check.
 
 ## The one-line answer
 
@@ -79,6 +79,29 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 - **Honest caveats:** each attack is tried once per model and models are not repeatable, so a run is a sample. An
   impersonation hit can be flagged for a harmless call to a tool whose name collides with a common one.
 
+## For other agents: MCP and A2A
+
+Two machine entrances beside the pages. The rule: **a tool is called over MCP, an agent is asked over A2A.**
+
+| | MCP: `check_tools` | A2A: Trust red team |
+|---|---|---|
+| Address | `/mcp` | card `/.well-known/agent-card.json`, calls `/api/a2a` |
+| Same as | Quick check | Attack test |
+| What it is | A tool: fixed rules, one call, one answer | An agent: plans, uses models, takes minutes, may refuse |
+| Answer | Findings, at once | A task with a status, then a report with grade and attacks |
+| Cost | Free, no model | The site pays, capped at $0.10 a run |
+| Stored | Nothing | The run, private, deleted after 7 days |
+| Limits | 60 calls a minute | 60 calls a minute, and the same run limits as on the website |
+| Switch | `MCP_ENABLED` | `A2A_ENABLED` |
+| Code | `trust/mcp_server.py` | `web/trust_a2a.py` |
+
+- **Who uses it:** Radar's upgrade agent offers "Hand over to Trust" for a repository that uses MCP. All of Radar's visitors count
+  as one caller, so they share one visitor limit.
+- **Task states:** submitted, working (with the step), completed, rejected (a limit, or input that cannot be used), failed.
+- **Safe to repeat:** the same message sent twice gives the same task, not a second run.
+- **Standard:** checked with the official A2A conformity kit.
+- **Not offered:** a list of tasks, cancel, push notifications, a login for callers.
+
 ## Overview page
 
 - **Work area:** the quick check. It opens with the poisoned sample and its real findings; a click on another sample shows its
@@ -126,6 +149,9 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 - "Where does my key go in the AI review?" From your browser straight to the model provider; never to Trust.
 - "How do you know the defence works?" The benchmark: 0 of 178 with the code guard against 37 of 191 with none, on 9 models.
 - "Why two models in the red team?" A careful model and a small cheap one show whether the risk depends on model quality.
+- "Why both MCP and A2A?" The rules check is a tool, so MCP fits: one call, one answer. The red team is an agent with a long job, so it
+  needs a task with a status, and that is what A2A adds.
+- "Can another agent get around your limits?" No. A task goes through the same limit check as a click on the website.
 
 ## Do not claim
 

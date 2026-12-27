@@ -67,6 +67,8 @@ $env:PUBLIC_SCHEME="http"; $env:PUBLIC_PORT=":8000"
 
 Then open http://trust.localhost:8000 (directory), `/check` (Test a server: rules check, bring-your-own-key audit, red team; switch with `?mode=audit` or `?mode=redteam`) and `/methodology`.
 
+- **For other agents:** `MCP_ENABLED=1` offers the rules check as an MCP tool at `/mcp`. `A2A_ENABLED=1` makes the red team an A2A 1.0
+  agent: the card is at `/.well-known/agent-card.json`, tasks go to `/api/a2a`, and the website's run limits apply (`web/trust_a2a.py`).
 - **Look:** Trust has its own theme pack in `web/static/themes/trust/` (security console: cool slate, IBM Plex, shield
   mark, severity colours, dark by default). The home is a console with the working checker beside the live-rules
   example; the published directory appears below it when there is one.

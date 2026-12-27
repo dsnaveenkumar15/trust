@@ -77,6 +77,12 @@ def mcp_url(request: Request) -> str | None:
     return f"{settings.public_scheme}://{settings.hosts['trust']}{settings.public_port}/mcp"
 
 
+def a2a_card(request: Request) -> str | None:
+    """The address of the red team's agent card, when it answers other agents (web/trust_a2a.py)."""
+    s = request.app.state.settings
+    return f"{s.public_scheme}://{s.hosts['trust']}{s.public_port}/.well-known/agent-card.json" if s.a2a_enabled else None
+
+
 @router.get("/check", response_class=HTMLResponse)
 def check_page(request: Request, mode: str = "rules"):
     from web.app import render   # local import: web.app includes this router
@@ -86,6 +92,7 @@ def check_page(request: Request, mode: str = "rules"):
                   byok_models=("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4-5"),
                   samples=samples.for_mode(mode), **({"results": sample_results()} if mode == "rules" else {}),
                   mcp_url=mcp_url(request) if mode == "rules" else None,
+                  a2a_card=a2a_card(request) if mode == "redteam" else None,
                   available=redteam_available(request) if mode == "redteam" else None,
                   finished=finished_example(request) if mode == "redteam" else None)
 

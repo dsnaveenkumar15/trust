@@ -6,7 +6,7 @@ How Trust (`trust.naveenlabs.tech`) is built, secured and run. This document cov
 when: [`HISTORY.md`](HISTORY.md). A visual walkthrough for presenting: [`explainer.html`](explainer.html) (open it in a
 browser; the 3D views need an internet connection for three.js).
 
-Last reviewed: 2026-12-24.
+Last reviewed: 2026-12-27.
 
 ## 1. What Trust does
 
@@ -18,6 +18,7 @@ Last reviewed: 2026-12-24.
 | Audit directory | `/` | Published audits of MCP servers. Production publishes no third-party grades (`TRUST_THIRD_PARTY` unset), so the home shows the checker beside a live-rules example |
 | Samples ("Try a sample") | every form on `/` and `/check` | Ready tool lists in `trust/samples/`; one click fills the form and says what to expect, and never starts a run. A test checks each stated finding against the real rules. Live since 2026-12-24 |
 | MCP tool `check_tools` | `/mcp` | The rules check for other AI tools (section 4a). Live since 2026-12-24 |
+| A2A agent "Trust red team" | `/.well-known/agent-card.json`, `/api/a2a` | Other agents can give the red team a task and follow it (section 4b). Built 2026-12-27 |
 | Red Team agent | `/check?mode=redteam` (`/redteam` redirects there) | Attacks a pasted tool list or a public GitHub repository with real models and reports what got through (section 4) |
 
 The rule that runs through all of it: **models explain, code decides.** Scores, grades and verdicts come from code;
@@ -144,6 +145,55 @@ not read it), quotes are at most 200 characters with invisible characters writte
 never repeat the input. A test runs the rules on the server's own tool list. The web layer serves it at `/mcp` when
 `MCP_ENABLED=1`; the Quick check page shows the address under the same switch.
 
+## 4b. The A2A agent (`web/trust_a2a.py`)
+
+A tool answers one call. The red team is an agent: it works for minutes, spends money and may refuse. So other agents reach it
+over A2A 1.0 (Agent2Agent, JSON-RPC over HTTPS) with the official SDK, `a2a-sdk` 1.4.1. Radar's upgrade agent is the first caller.
+
+```mermaid
+sequenceDiagram
+    participant O as Other agent
+    participant W as Trust web
+    participant R as Red team run
+    O->>W: GET /.well-known/agent-card.json
+    W-->>O: name, skill red-team-tools, address, version 1.0
+    O->>W: SendMessage (repository or tool list, consent)
+    W->>W: the website's limits
+    W->>R: start the usual run
+    W-->>O: task: submitted (task id = run id)
+    loop until the task has ended
+        O->>W: GetTask
+        W-->>O: working, with the current step
+    end
+    W-->>O: completed, with the report as artifact
+```
+
+- **Input:** one data part, `{"kind": "repo" | "manifest", "text": "...", "consent": true}`: the same model the website's form uses.
+- **Methods:** `SendMessage` (waits for the end, or returns at once with `returnImmediately`), `SendStreamingMessage`, `GetTask`,
+  `SubscribeToTask`. `ListTasks` gives an empty list, `CancelTask` says the task cannot be canceled, push notifications are not offered.
+- **No second store:** the run store is the task store, so a task and its run cannot disagree.
+
+| Run | Task state |
+|---|---|
+| queued | submitted |
+| running | working, with the name of the step |
+| done | completed, with the artifact `red-team-report`: `grade`, `gradeNote`, `headline`, `tools`, `attacks` (`title`, `tool`, `verdict`, `fix`), `reportUrl` |
+| stopped, the input cannot be used | rejected, with the reason |
+| no run: a limit is reached | rejected, with the website's sentence; nothing is stored |
+| failed, interrupted | failed, with the message a visitor would see |
+
+- **Limits:** exactly the website's: runs a day, one at a time, cost for a run and for a day. All visitors of another agent count as one
+  caller, because Trust sees one address. In addition 60 calls a minute for each caller and 600 KB for each request.
+- **Sending twice is safe:** the same caller with the same `messageId` gets the same task, so a repeated send after a lost answer starts no
+  second run.
+- **Clear errors:** a body that is not JSON gets 415 with the protocol error -32005, and so does text in place of the data part (-32005);
+  too many calls get 429. An unexpected error never carries internal text.
+- **Checked** with the official A2A conformity kit (`a2aproject/a2a-tck`), next to Trust's own tests.
+- **Private:** a task id is a random 128-bit number and opens the report like the private link does. The fake secrets of a run are
+  removed from the artifact. The SDK's own tracing is off, because it would record task ids.
+- **Off switch:** `A2A_ENABLED=0` (the default). Then neither address exists. The red team's own switch also stops tasks.
+- **Not built:** a login for callers (OAuth client credentials), signed cards, push notifications and cancel. The A2A standard has a place for each.
+
 ## 5. Owner controls
 
 Every limit that may change without a deploy lives in Trust's own database (`core/control/`):
@@ -174,6 +224,8 @@ private result link.
 | Runaway model spend | Per-run budget checked before every call; daily caps; weekly brake; stop-all; the key's own weekly limit |
 | Admin takeover | `/admin` is 404 unless a 16+ character password is set; rate-limited attempts; constant-time comparison; same-origin posts |
 | Prompt injection from scanned tools | Untrusted text fenced and labelled in prompts; schema-checked output; code makes every decision; victims hold only fake secrets |
+| Another agent as a way around the limits | Same limit check as the website, under the same lock; consent is required in the task; calls and body size are limited |
+| Reading other callers' tasks | Random 128-bit task ids; the task list is always empty |
 | Grading other people's projects | No public third-party grades unless `TRUST_THIRD_PARTY=1`; red team results are private links |
 | Container breakout | Non-root, read-only root filesystem for web, all capabilities dropped, `no-new-privileges`, CPU and memory limits |
 | Leaked secrets | Secrets only in `.env` / `batch.env` on the server (mode 600); the GitHub token is fine-grained, public read only |
