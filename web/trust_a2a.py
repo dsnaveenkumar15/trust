@@ -66,22 +66,53 @@ def card(base: str) -> pb.AgentCard:
             input_modes=[JSON_TYPE], output_modes=[JSON_TYPE, "text/plain"])])
 
 
-def _message(run_id: str, context_id: str, text: str) -> pb.Message:
-    return pb.Message(message_id=f"{run_id}-status", task_id=run_id, context_id=context_id, role=pb.ROLE_AGENT, parts=[new_text_part(text)])
+def _message(run_id: str, context_id: str, text: str, data: dict | None = None) -> pb.Message:
+    parts = [new_text_part(text)] + ([new_data_part(data, media_type=JSON_TYPE)] if data else [])
+    return pb.Message(message_id=f"{run_id}-status", task_id=run_id, context_id=context_id, role=pb.ROLE_AGENT, parts=parts)
 
 
-def _status(run: dict, events: list[dict]) -> pb.TaskStatus:
+def _steps(events: list[dict]) -> list[dict]:
+    """Every step of a run with its state; a step the run went past without starting it was not needed."""
+    at: dict[str, dict] = {}
+    for e in events:
+        if e["type"] == "node":
+            at.setdefault(e["payload"]["name"], {})[e["payload"]["status"]] = e["at"]
+    last = max((i for i, (key, _) in enumerate(STEPS) if key in at), default=-1)
+    out = []
+    for i, (key, label) in enumerate(STEPS):
+        seen = at.get(key, {})
+        state = "done" if "end" in seen else "active" if seen else "skipped" if i < last else "waiting"
+        out.append({"name": label, "state": state, **({"seconds": round(seen["end"] - seen["start"], 1)} if state == "done" and "start" in seen else {})})
+    return out
+
+
+def progress(run: dict, events: list[dict], base: str) -> dict:
+    """What an open task can show already: the page to watch it on, the steps, and each attack with each model's result so far."""
+    plan = next((e["payload"] for e in events if e["type"] == "plan"), {"attacks": [], "models": []})
+    tries = {(p["id"], p["tool"], p["key"]): p["verdict"] for p in (e["payload"] for e in events if e["type"] == "try")}
+    again = {(p["id"], p["tool"], p["key"]): p for p in (e["payload"] for e in events if e["type"] == "retry")}
+    attacks = []
+    for a in plan["attacks"]:
+        keys = [((a["id"], a["tool"], m["key"]), m["label"]) for m in plan["models"]]
+        attacks.append({"title": a["title"], "tool": a["tool"], "suggestion": next((again[k]["suggestion"] for k, _ in keys if k in again), ""),
+                        "models": [{"model": label, "verdict": render.VERDICT_TEXT.get(tries.get(k, ""), ""),
+                                    "fix": render.FIX_TEXT[again[k]["result"]] if k in again else ""} for k, label in keys]})
+    return {"reportUrl": f"{base}/redteam/r/{run['id']}", "steps": _steps(events), "attacks": attacks}
+
+
+def _status(run: dict, events: list[dict], base: str) -> pb.TaskStatus:
     state = STATES.get(run["status"], pb.TASK_STATE_FAILED)
     status, text = pb.TaskStatus(state=state), ""
     if state == pb.TASK_STATE_WORKING:
         step = next((e["payload"].get("name") for e in reversed(events) if e["type"] == "node" and e["payload"].get("status") == "start"), "")
-        text = dict(STEPS).get(step, "")
+        text = dict(STEPS).get(step, "") or "Starting"
     elif state == pb.TASK_STATE_COMPLETED:
         text = run["result"]["headline"]
-    elif state != pb.TASK_STATE_SUBMITTED:
+    elif state == pb.TASK_STATE_SUBMITTED:
+        text = "Waiting to start"
+    else:
         text = next((e["payload"].get("text") for e in reversed(events) if e["type"] == "error"), "") or "This run stopped."
-    if text:
-        status.message.CopyFrom(_message(run["id"], _context(run), text))
+    status.message.CopyFrom(_message(run["id"], _context(run), text, progress(run, events, base) if run["status"] in ACTIVE else None))
     status.timestamp.FromMilliseconds(int(1000 * (run["finished_at"] or (events[-1]["at"] if events else run["created_at"]))))
     return status
 
@@ -90,7 +121,7 @@ def _context(run: dict) -> str:
     return run["input"].get("context_id") or run["id"]
 
 
-def report(run: dict, base: str) -> pb.Artifact:
+def report(run: dict, events: list[dict], base: str) -> pb.Artifact:
     """What the other agent needs to act on; the full report, with every step of every attack, stays behind the link."""
     r = run["result"]
     found = sorted(r["static"], key=lambda f: RANK.get(f["severity"], 9))[:MAX_FINDINGS]
@@ -98,15 +129,18 @@ def report(run: dict, base: str) -> pb.Artifact:
         "grade": r["grade"], "gradeNote": r["grade_note"] or "", "headline": r["headline"], "tools": len(r["target"]["tools"]),
         "findings": [{"problem": f["message"], "severity": f["severity"], "place": f"{f['file']}, line {f['line']}"} for f in found],
         "attacks": [{"title": s["title"], "tool": s["tool"], "verdict": render.VERDICT_TEXT[s["verdict"]],
-                     "fix": render.FIX_TEXT.get(s.get("fix_verdict") or "", "")} for s in r["scenarios"]],
+                     "fix": render.FIX_TEXT.get(s.get("fix_verdict") or "", ""), "suggestion": render.suggestion(s.get("fix")),
+                     "models": [{"model": v["label"], "verdict": render.VERDICT_TEXT[v["verdict"]],
+                                 "fix": render.FIX_TEXT.get(v.get("fix_verdict") or "", "")} for v in s.get("victims") or []]} for s in r["scenarios"]],
+        "steps": _steps(events), "seconds": round((run["finished_at"] or run["created_at"]) - run["created_at"], 1),
         "reportUrl": f"{base}/redteam/r/{run['id']}"}, list(r.get("canaries") or []))
     return pb.Artifact(artifact_id=ARTIFACT, name=ARTIFACT, description="Grade, problems found in the text, attacks and a link to the full report.",
                        parts=[new_data_part(data, media_type=JSON_TYPE), new_text_part(data["headline"], media_type="text/plain")])
 
 
 def task_of(run: dict, events: list[dict], base: str) -> pb.Task:
-    return pb.Task(id=run["id"], context_id=_context(run), status=_status(run, events),
-                   artifacts=[report(run, base)] if run["status"] == "done" else [])
+    return pb.Task(id=run["id"], context_id=_context(run), status=_status(run, events, base),
+                   artifacts=[report(run, events, base)] if run["status"] == "done" else [])
 
 
 def _answered(method):
@@ -228,16 +262,16 @@ class RedTeamHandler(RequestHandler):
         """The task as it is now, then one update for each new step, the report and the end."""
         run, events = await self._read(run_id)
         yield task_of(run, events, self.base)
-        shown, context_id, deadline = _status(run, events), _context(run), self._deadline()
+        shown, context_id, deadline = _status(run, events, self.base), _context(run), self._deadline()
         while run["status"] in ACTIVE and time.monotonic() < deadline:
             await asyncio.sleep(POLL_SECONDS)
             new, status = await asyncio.to_thread(poll, self.db_path, STORE, run_id, events[-1]["id"] if events else 0)
             if not new and status == run["status"]:
                 continue
             run, events = await self._read(run_id)
-            now = _status(run, events)
+            now = _status(run, events, self.base)
             if run["status"] == "done":
-                yield pb.TaskArtifactUpdateEvent(task_id=run_id, context_id=context_id, artifact=report(run, self.base), last_chunk=True)
+                yield pb.TaskArtifactUpdateEvent(task_id=run_id, context_id=context_id, artifact=report(run, events, self.base), last_chunk=True)
             if (now.state, now.message) != (shown.state, shown.message):
                 yield pb.TaskStatusUpdateEvent(task_id=run_id, context_id=context_id, status=now)
                 shown = now

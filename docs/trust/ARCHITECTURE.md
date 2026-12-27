@@ -163,7 +163,7 @@ sequenceDiagram
     W-->>O: task: submitted (task id = run id)
     loop until the task has ended
         O->>W: GetTask
-        W-->>O: working, with the current step
+        W-->>O: working, with the step, each model's results so far and the live page
     end
     W-->>O: completed, with the report as artifact
 ```
@@ -175,13 +175,16 @@ sequenceDiagram
 
 | Run | Task state |
 |---|---|
-| queued | submitted |
-| running | working, with the name of the step |
-| done | completed, with the artifact `red-team-report`: `grade`, `gradeNote`, `headline`, `tools`, `findings` (`problem`, `severity`, `place`: what the fixed rules found in the text), `attacks` (`title`, `tool`, `verdict`, `fix`), `reportUrl` |
+| queued | submitted, with the progress data below |
+| running | working, with the name of the step and the progress data below |
+| done | completed, with the artifact `red-team-report`: `grade`, `gradeNote`, `headline`, `tools`, `findings` (`problem`, `severity`, `place`: what the fixed rules found in the text), `attacks` (`title`, `tool`, `verdict`, `fix`, `suggestion`: what to change, `models`: each model's `verdict` and `fix`), `steps`, `seconds`, `reportUrl` |
 | stopped, the input cannot be used | rejected, with the reason |
 | no run: a limit is reached | rejected, with the website's sentence; nothing is stored |
 | failed, interrupted | failed, with the message a visitor would see |
 
+- **Progress data:** the status message of an open task has the step's name as text and one data part: `reportUrl` (the run's page, live until
+  the run ends, then the report), `steps` (`name`, `state`: waiting, active, done or skipped, `seconds`) and `attacks` with each model's result,
+  empty while it is still being tested. It is read from the run's own events `plan`, `try` and `retry`, so nothing is stored twice.
 - **Limits:** exactly the website's: runs a day, one at a time, cost for a run and for a day. All visitors of another agent count as one
   caller, because Trust sees one address. In addition 60 calls a minute for each caller and 600 KB for each request.
 - **Sending twice is safe:** the same caller with the same `messageId` gets the same task, so a repeated send after a lost answer starts no

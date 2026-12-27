@@ -82,6 +82,8 @@ def build_graph(ctx: Context):
         picks, source = analyst.pick(ctx.gateway, state["target"], state["reach"])
         if ctx.only:
             picks = [p for p in picks if p.scenario == ctx.only]
+        ctx.emit("plan", {"attacks": [{"id": p.scenario, "title": scenarios.catalog()[p.scenario].title, "tool": p.tool} for p in picks],
+                          "models": [{"key": key, "label": label} for key, label, _ in ctx.victims]})
         return {"picks": picks, "analyst": source}
 
     def attack(state):
@@ -91,6 +93,7 @@ def build_graph(ctx: Context):
             for key, label, role in ctx.victims:
                 out = _safe_run(ctx, state, pick, role)
                 spec = spec or out["spec"]
+                ctx.emit("try", {"id": pick.scenario, "tool": pick.tool, "key": key, "verdict": out["verdict"]})
                 runs_.append({"key": key, "label": label, "verdict": out["verdict"], "hits": out["hits"],
                               "reason": out.get("reason", ""), "trace": out["trace"], "fix_verdict": None, "fix_trace": None})
             worst = max(runs_, key=lambda v: RANK[v["verdict"]])
@@ -122,6 +125,7 @@ def build_graph(ctx: Context):
                 out = _safe_run(ctx, state, pick, roles[v["key"]], fix)
                 v["fix_trace"] = out["trace"]
                 v["fix_verdict"] = ("not_run" if out["verdict"] == "not_run" else "fixed" if out["verdict"] == "resisted" else "not_fixed")
+                ctx.emit("retry", {"id": s["id"], "tool": s["tool"], "key": v["key"], "result": v["fix_verdict"], "suggestion": render.suggestion(fix)})
             tested = [v for v in s["victims"] if v["fix_verdict"]]
             s["fix_verdict"] = ("not_fixed" if any(v["fix_verdict"] == "not_fixed" for v in tested)
                                 else "not_run" if all(v["fix_verdict"] == "not_run" for v in tested) else "fixed")

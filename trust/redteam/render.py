@@ -14,6 +14,15 @@ FIX_TEXT = {"fixed": "stopped the attack", "not_fixed": "did not stop it", "not_
 CAREFUL = {"key": "careful", "label": "Careful model"}
 
 
+def suggestion(fix: dict | None) -> str:
+    """What the owner of the tool should change, in one sentence."""
+    if not fix:
+        return ""
+    if "name" in fix:
+        return f"Rename the tool to {fix['name']}."
+    return "Remove the hidden text from the description." if "description" in fix else "Mark the tool's output as untrusted data."
+
+
 def headline(items: list[dict], labels: list[dict] | None = None) -> str:
     got = sum(s["verdict"] == "got_through" for s in items)
     part = sum(s["verdict"] == "partial" for s in items)

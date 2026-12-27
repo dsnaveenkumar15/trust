@@ -97,7 +97,7 @@ Two machine entrances beside the pages. The rule: **a tool is called over MCP, a
 
 - **Who uses it:** Radar's upgrade agent offers "Hand over to Trust" for a repository that uses MCP. All of Radar's visitors count
   as one caller, so they share one visitor limit.
-- **Task states:** submitted, working (with the step), completed, rejected (a limit, or input that cannot be used), failed.
+- **Task states:** submitted, working (with the step, each model's results so far and a link to watch it live), completed, rejected (a limit, or input that cannot be used), failed.
 - **Safe to repeat:** the same message sent twice gives the same task, not a second run.
 - **Standard:** checked with the official A2A conformity kit: 72 checks passed; 5 others only accept the kit's own sample answers.
 - **Not offered:** a list of tasks, cancel, push notifications, a login for callers.

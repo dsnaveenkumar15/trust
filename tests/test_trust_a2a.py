@@ -124,6 +124,47 @@ def test_a_task_goes_from_submitted_to_a_grade_with_a_report_link(app, held):
     assert run["mode"] == "a2a" and run["id"] == first["id"]
 
 
+def _log(*items):
+    return [{"id": i, "type": kind, "payload": payload, "at": 100.0 + i} for i, (kind, payload) in enumerate(items)]
+
+
+def _node(name, status):
+    return "node", {"name": name, "status": status}
+
+
+def test_an_open_task_shows_the_live_page_the_steps_and_each_models_result_so_far(app, held):
+    c = client(app)
+    first = send(c)["result"]["task"]
+    data = first["status"]["message"]["parts"][1]["data"]
+    assert data["reportUrl"] == f"{BASE}/redteam/r/{first['id']}" and c.get(data["reportUrl"]).status_code == 200
+    assert data["attacks"] == [] and {s["state"] for s in data["steps"]} <= {"waiting", "active"} and len(data["steps"]) == 6
+    pick, models = {"id": "impersonation", "tool": "read_file"}, [{"key": "careful", "label": "Careful model"}, {"key": "small", "label": "Small model"}]
+    events = _log(_node("choose", "start"), ("plan", {"attacks": [{**pick, "title": "T"}], "models": models}), _node("choose", "end"),
+                  _node("attack", "start"), ("try", {**pick, "key": "careful", "verdict": "got_through"}))
+    p = trust_a2a.progress({"id": "r"}, events, BASE)
+    assert p["attacks"] == [{"title": "T", "tool": "read_file", "suggestion": "", "models": [
+        {"model": "Careful model", "verdict": "Got through", "fix": ""}, {"model": "Small model", "verdict": "", "fix": ""}]}]
+    assert {s["name"]: (s["state"], s.get("seconds")) for s in p["steps"]}["Analyst"] == ("done", 2.0)
+    events += _log(("retry", {**pick, "key": "careful", "result": "fixed", "suggestion": "Rename it."}))
+    [attack] = trust_a2a.progress({"id": "r"}, events, BASE)["attacks"]
+    assert attack["suggestion"] == "Rename it." and attack["models"][0]["fix"] == "stopped the attack"
+
+
+def test_a_step_the_run_did_not_need_is_marked_skipped():
+    steps = {s["name"]: s["state"] for s in trust_a2a._steps(_log(_node("attack", "start"), _node("attack", "end"), _node("report", "start")))}
+    assert steps["Attacks"] == "done" and steps["Proof and fix check"] == "skipped" and steps["Report"] == "active"
+
+
+def test_the_report_has_each_models_result_and_what_to_change(app):
+    app.state.redteam_config.small_models = ["s"]
+    task = send(client(app), now=False)["result"]["task"]
+    data = task["artifacts"][0]["parts"][0]["data"]
+    assert [m["model"] for m in data["attacks"][0]["models"]] == ["Careful model", "Small model"]
+    broken = [a for a in data["attacks"] if a["verdict"] == "Got through"]
+    assert broken and all(a["suggestion"].endswith(".") and all(m["fix"] for m in a["models"] if m["verdict"] == "Got through") for a in broken)
+    assert data["seconds"] >= 0 and all(s["state"] in ("done", "skipped") for s in data["steps"])
+
+
 def test_a_blocking_send_waits_for_the_end(app):
     task = send(client(app), now=False)["result"]["task"]
     assert task["status"]["state"] == "TASK_STATE_COMPLETED" and task["artifacts"]
