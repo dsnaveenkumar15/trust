@@ -129,7 +129,7 @@ def test_a_new_input_kind_plugs_in_without_other_changes(tmp_path, monkeypatch):
 
 def test_config_defaults_and_backup_victim():
     cfg = runs.load_config({"REDTEAM_ENABLED": "1", "OPENROUTER_API_KEY": "k", "REDTEAM_FAST_MODELS": "v1,v2"})
-    assert cfg.enabled and cfg.run_usd == 0.10 and cfg.daily_usd == 0.25 and cfg.run_seconds == 600 and cfg.per_ip_day == 3
+    assert cfg.enabled and cfg.run_usd == 0.10 and cfg.daily_usd == 0.25 and cfg.run_seconds == 600 and cfg.per_ip_day == 5
     assert runs.roles(cfg) == {"victim": ["v1", "v2"], "analyst": ["v1", "v2"]}
 
 

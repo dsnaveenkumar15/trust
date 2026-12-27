@@ -218,10 +218,10 @@ def test_the_websites_limits_apply(app, held):
     assert second["status"]["state"] == "TASK_STATE_REJECTED" and "one at a time" in second["status"]["message"]["parts"][0]["text"]
     held.set()
     ended(c, first)
-    for _ in range(2):
+    for _ in range(4):
         ended(c, send(c)["result"]["task"]["id"])
     text = send(c)["result"]["task"]["status"]["message"]["parts"][0]["text"]
-    assert "3 runs" in text and len(stored(app)) == 3
+    assert "5 runs" in text and len(stored(app)) == 5
 
 
 def test_the_same_message_sent_again_is_the_same_task(app, held):

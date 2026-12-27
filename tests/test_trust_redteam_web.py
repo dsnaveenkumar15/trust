@@ -80,10 +80,10 @@ def test_an_input_problem_stops_the_run_with_the_reason(app):
 
 def test_rate_limit_per_visitor(app):
     c = client(app)
-    for _ in range(3):
+    for _ in range(5):
         wait(app, start(c).json()["id"])               # one run at a time per visitor
     r = start(c)
-    assert r.status_code == 429 and "3 runs" in r.json()["detail"]
+    assert r.status_code == 429 and "5 runs" in r.json()["detail"]
 
 
 def test_switched_off_page_says_so(tmp_path, monkeypatch):

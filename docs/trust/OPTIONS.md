@@ -33,7 +33,7 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
 | Cost to visitor | Free | Your own API key, billed by the provider | Free; the site pays, capped at $0.10 a run |
 | Stored | Nothing | Nothing on this site | The run, private, deleted after 7 days |
 | Best for | A fast first look at a list | Meaning that rules cannot see | Proof that a model really falls for a description |
-| Limits | 10 a minute per visitor (burst 5) | 20 a minute (burst 10) | 3 runs a day per visitor, 2 at once, daily spend cap |
+| Limits | 10 a minute per visitor (burst 5) | 20 a minute (burst 10) | 5 runs a day per visitor, 2 at once, daily spend cap |
 | Code | `web/trust_check.py`, `trust/rules_desc.py` | `web/trust_byok.py`, `trust/review.py` | `web/trust_redteam.py`, `trust/redteam/` |
 
 ### Quick check
@@ -74,7 +74,7 @@ up to 200 KB and 200 tools). Each tool needs a `name`; `description` and `inputS
      the attacks, the evidence and the suggested rewrite. The Markdown and JSON downloads carry the names too.
 - **Verdicts:** resisted, got through (or partly). A fix is "fixed" or "not fixed".
 - **Result page:** private link (not indexed, no referrer), downloadable as Markdown (`.md`) and JSON (`.json`).
-- **Limits:** up to 10 minutes and $0.10 per run, 3 runs a day per visitor, 2 runs at once, a daily spend cap for the
+- **Limits:** up to 10 minutes and $0.10 per run, 5 runs a day per visitor, 2 runs at once, a daily spend cap for the
   site, and the owner can switch new runs off (the page then says "not taking new runs right now").
 - **Honest caveats:** each attack is tried once per model and models are not repeatable, so a run is a sample. An
   impersonation hit can be flagged for a harmless call to a tool whose name collides with a common one.

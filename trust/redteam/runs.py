@@ -20,7 +20,7 @@ MESSAGES = {"off": "The red team is switched off right now. Try again later.",
             "busy": "The red team is busy. Try again in a few minutes."}
 STORE = RunStore("redteam", KEEP_DAYS, holding=("queued", "running"), interrupted="interrupted", id_bytes=16, messages=MESSAGES)
 DEFAULTS = dict(strong_effort="low", daily_usd=0.25, run_usd=0.10, run_tokens=1_500_000, run_tool_calls=1, run_seconds=600,
-                per_ip_day=3, concurrent=2, queue=3)
+                per_ip_day=5, concurrent=2, queue=3)
 
 
 @dataclass
