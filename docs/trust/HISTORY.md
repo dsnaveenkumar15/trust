@@ -34,6 +34,7 @@ detail.
 | 2026-12-27 | An open A2A task shows more than its step: the live page, the steps with their times and each model's result as soon as it is there. The report names what to change and says for each model if that worked |
 | 2026-12-27 | A model call has a total time limit (`core/agent/timed_http.py`): 45 seconds, 150 for long writing, then the backup model answers. An answer has a longest length too: 16,000 tokens, 32,000 for writing. Before, a model that did not stop writing (94,000 tokens) held a Radar run for six minutes, because the old timeout counted only silence |
 | 2026-12-27 | Five red team runs a day for each visitor instead of three; all handovers from Radar count as one visitor. The limits in dollars for a run and a day are unchanged |
+| 2026-12-27 | Fetching a repository no longer stands still for 30 seconds: one of GitHub's four file addresses does not answer from our server, and Trust now goes to the next address after 3 seconds (`core/github.py`) |
 
 ## Open items
 
