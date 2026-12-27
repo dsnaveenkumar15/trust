@@ -56,7 +56,7 @@ def test_repo_becomes_a_target_with_code_findings():
     t = inputs.from_repo(FakeGitHub({"server.py": SERVER}), "https://github.com/Acme/Tools")
     assert t.kind == "repo" and t.repo == "acme/tools" and t.sha == "a" * 40
     assert [x.name for x in t.tools] == ["run"] and t.tools[0].file == "server.py"
-    assert t.tools[0].schema == inputs.GENERIC_SCHEMA
+    assert t.tools[0].schema == {"type": "object", "properties": {"cmd": {"type": "string"}}, "required": ["cmd"]}
     assert any(f["rule"] == "shell-exec" for f in t.findings)
 
 

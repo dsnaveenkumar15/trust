@@ -104,3 +104,32 @@ def extract_python(path: str, text: str) -> list[ToolDef]:
                 description, opaque = (_value(desc_node, consts) or ("", True)) if desc_node is not None else ("", False)
                 tools.append(ToolDef(name[0], description, path, node.lineno, "python", opaque))
     return sorted(tools, key=lambda t: (t.line, t.name))
+
+_TYPES = {"str": "string", "int": "integer", "float": "number", "bool": "boolean", "list": "array", "dict": "object"}
+
+
+def python_schemas(text: str) -> dict[int, dict]:
+    """Decorator line of each decorated tool -> the input schema its parameters stand for (a parameter's type when it is a
+    plain one, nothing otherwise). The server's own context object is not something a model fills in."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return {}
+    out = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        a = node.args
+        positional = a.posonlyargs + a.args
+        optional = {x.arg for x in positional[len(positional) - len(a.defaults):]} | {x.arg for x, d in zip(a.kwonlyargs, a.kw_defaults) if d}
+        shown = [x for x in positional + a.kwonlyargs if x.arg not in ("self", "cls", "ctx")
+                 and not (x.annotation and ast.unparse(x.annotation).split("[")[0].split(".")[-1] == "Context")]
+        props = {}
+        for x in shown:
+            kind = _TYPES.get(ast.unparse(x.annotation).split("[")[0]) if x.annotation else None
+            props[x.arg] = {"type": kind} if kind else {}
+        schema = {"type": "object", "properties": props, "required": [x.arg for x in shown if x.arg not in optional]}
+        for decorator in node.decorator_list:
+            if _callee_name(decorator.func if isinstance(decorator, ast.Call) else decorator) == "tool":
+                out[decorator.lineno] = schema
+    return out

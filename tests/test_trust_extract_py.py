@@ -95,3 +95,14 @@ def d():
     assert tools["c"].description.strip() == "<IMPORTANT> c"
     assert (tools["d"].description, tools["d"].opaque) == ("", True)
     assert tools["a"].line == 9      # decorator line, where a decorator description lives
+
+
+def test_the_parameters_of_a_tool_become_its_input_schema():
+    from trust.extract_py import python_schemas
+    source = ('@mcp.tool()\ndef save(text: str, count: int = 1, *, tags: list[str], deep: Foo = None, ctx=None, c: Context[A] = None):\n    """Saves."""\n'
+              'def plain(x): pass\n@mcp.tool\nasync def ping(): pass\n')
+    assert python_schemas(source) == {
+        1: {"type": "object", "properties": {"text": {"type": "string"}, "count": {"type": "integer"}, "tags": {"type": "array"}, "deep": {}},
+            "required": ["text", "tags"]},
+        5: {"type": "object", "properties": {}, "required": []}}
+    assert python_schemas("def broken(") == {}

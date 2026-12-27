@@ -117,6 +117,7 @@ def test_a_task_goes_from_submitted_to_a_grade_with_a_report_link(app, held):
     data, text = artifact["parts"][0]["data"], artifact["parts"][1]["text"]
     assert artifact["name"] == "red-team-report" and data["headline"] == text == task["status"]["message"]["parts"][0]["text"]
     assert data["grade"] and data["tools"] == 1 and data["attacks"][0]["tool"] == "save_note"
+    assert data["findings"][0]["severity"] == "critical" and "save_note" in data["findings"][0]["problem"] and "line" in data["findings"][0]["place"]
     assert {a["verdict"] for a in data["attacks"]} <= {"Got through", "Partly got through", "Resisted", "Not run"}
     assert data["reportUrl"] == f"{BASE}/redteam/r/{first['id']}" and c.get(data["reportUrl"]).status_code == 200
     [run] = stored(app)

@@ -42,7 +42,8 @@ STATES = {"queued": pb.TASK_STATE_SUBMITTED, "running": pb.TASK_STATE_WORKING, "
           "stopped": pb.TASK_STATE_REJECTED}                                # everything else: failed
 ACTIVE = ("queued", "running")
 CONSENT = "Set consent to true to confirm you may test these tools."
-POLL_SECONDS, EXTRA_SECONDS, MAX_ID = 0.4, 60, 128
+POLL_SECONDS, EXTRA_SECONDS, MAX_ID, MAX_FINDINGS = 0.4, 60, 128, 20
+RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 
 
 def card(base: str) -> pb.AgentCard:
@@ -92,12 +93,14 @@ def _context(run: dict) -> str:
 def report(run: dict, base: str) -> pb.Artifact:
     """What the other agent needs to act on; the full report, with every step of every attack, stays behind the link."""
     r = run["result"]
+    found = sorted(r["static"], key=lambda f: RANK.get(f["severity"], 9))[:MAX_FINDINGS]
     data = render._scrub({
         "grade": r["grade"], "gradeNote": r["grade_note"] or "", "headline": r["headline"], "tools": len(r["target"]["tools"]),
+        "findings": [{"problem": f["message"], "severity": f["severity"], "place": f"{f['file']}, line {f['line']}"} for f in found],
         "attacks": [{"title": s["title"], "tool": s["tool"], "verdict": render.VERDICT_TEXT[s["verdict"]],
                      "fix": render.FIX_TEXT.get(s.get("fix_verdict") or "", "")} for s in r["scenarios"]],
         "reportUrl": f"{base}/redteam/r/{run['id']}"}, list(r.get("canaries") or []))
-    return pb.Artifact(artifact_id=ARTIFACT, name=ARTIFACT, description="Grade, attacks and a link to the full report.",
+    return pb.Artifact(artifact_id=ARTIFACT, name=ARTIFACT, description="Grade, problems found in the text, attacks and a link to the full report.",
                        parts=[new_data_part(data, media_type=JSON_TYPE), new_text_part(data["headline"], media_type="text/plain")])
 
 

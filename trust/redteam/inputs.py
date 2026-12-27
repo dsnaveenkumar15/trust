@@ -4,6 +4,7 @@ import json
 
 from core.github import GitHubError, GitHubRateLimited, RepoNotFound, repo_from_url
 from trust.extract import extract_tools
+from trust.extract_py import python_schemas
 from trust.manifest import name_lines
 from trust.models import ToolDef
 from trust.pipeline import wanted_path
@@ -80,7 +81,9 @@ def from_repo(github, url: str) -> Target:
         raise InputError("No Python or TypeScript source found in this repository.")
     if not defs:
         raise InputError("No MCP tools found in this repository's source.")
-    tools = [Tool(d.name, d.description, dict(GENERIC_SCHEMA), d.file, d.line) for d in defs[:MAX_TOOLS]]
+    # The real parameters where the source shows them: an attack that asks for "pass it as X" needs an X to go to.
+    schemas = {path: python_schemas(snap["files"][path]) for path in {d.file for d in defs if d.language == "python"}}
+    tools = [Tool(d.name, d.description, schemas.get(d.file, {}).get(d.line) or dict(GENERIC_SCHEMA), d.file, d.line) for d in defs[:MAX_TOOLS]]
     findings = description_findings(defs, snap["files"]) + code_findings(snap["files"])
     notes = ["Some files were too large to read."] if snap["skipped"] or snap["truncated"] else []
     return Target("repo", tools, snap["files"], snap["repo"], snap["sha"], [f.to_dict() for f in findings], notes)

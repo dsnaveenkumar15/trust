@@ -177,7 +177,7 @@ sequenceDiagram
 |---|---|
 | queued | submitted |
 | running | working, with the name of the step |
-| done | completed, with the artifact `red-team-report`: `grade`, `gradeNote`, `headline`, `tools`, `attacks` (`title`, `tool`, `verdict`, `fix`), `reportUrl` |
+| done | completed, with the artifact `red-team-report`: `grade`, `gradeNote`, `headline`, `tools`, `findings` (`problem`, `severity`, `place`: what the fixed rules found in the text), `attacks` (`title`, `tool`, `verdict`, `fix`), `reportUrl` |
 | stopped, the input cannot be used | rejected, with the reason |
 | no run: a limit is reached | rejected, with the website's sentence; nothing is stored |
 | failed, interrupted | failed, with the message a visitor would see |
@@ -188,7 +188,8 @@ sequenceDiagram
   second run.
 - **Clear errors:** a body that is not JSON gets 415 with the protocol error -32005, and so does text in place of the data part (-32005);
   too many calls get 429. An unexpected error never carries internal text.
-- **Checked** with the official A2A conformity kit (`a2aproject/a2a-tck`), next to Trust's own tests.
+- **Checked** with the official A2A conformity kit (`a2aproject/a2a-tck`, 2026-12-27, JSON-RPC): 72 checks passed. 5 others only accept the
+  kit's own sample answers (a fixed text, a file), which a real agent does not give. Checks for things the card does not offer were skipped.
 - **Private:** a task id is a random 128-bit number and opens the report like the private link does. The fake secrets of a run are
   removed from the artifact. The SDK's own tracing is off, because it would record task ids.
 - **Off switch:** `A2A_ENABLED=0` (the default). Then neither address exists. The red team's own switch also stops tasks.
